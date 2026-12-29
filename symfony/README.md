@@ -1,0 +1,59 @@
+# La Table d’Or — réservation 3D (Symfony 7.4 / PHP)
+
+## Lancer le projet
+
+Prérequis : PHP 8.2 ou plus (extension `pdo_sqlite`) et Composer.
+
+```bash
+cd symfony
+composer install
+php bin/console doctrine:migrations:migrate -n
+symfony serve
+# sans la CLI Symfony :
+php -S 127.0.0.1:8000 -t public public/index.php
+```
+
+Puis ouvrir http://127.0.0.1:8000.
+
+Par défaut la base est un fichier SQLite (aucune installation). Pour MySQL ou
+PostgreSQL, définir `DATABASE_URL` dans un fichier `.env.local`, puis relancer les migrations.
+Avec SQLite, `doctrine:schema:validate` signale un faux écart sur `restaurant_table`
+(SQLite considère toute clé primaire entière comme auto-incrémentée) : sans conséquence.
+
+## Commandes utiles
+
+```bash
+php bin/console app:reservations   # liste des réservations
+php bin/phpunit                    # tests
+```
+
+## Organisation
+
+| Fichier | Rôle |
+| --- | --- |
+| `src/Controller/ReservationController.php` | Page et API JSON |
+| `src/Service/ReservationService.php` | Règles métier, anti double réservation |
+| `src/Entity/`, `migrations/` | Tables et réservations (Doctrine) |
+| `data/tables.json` | Plan de salle initial |
+| `assets/reservation/` | Scène 3D (Three.js) et interface |
+
+## Règles
+
+- Services : 12:00–14:00 et 19:00–21:30, toutes les 30 minutes (heure de Paris).
+- Une table est occupée 2 heures. Réservation jusqu’à 60 jours à l’avance.
+
+Le plan de salle est lu depuis la table `restaurant_table` : on peut y modifier la position
+(`x`, `z`), le nombre de places (2, 4, 6 ou 8) et la forme (`round`, `square` = 4 places,
+`rect` = 6 ou 8 places). Les créneaux sont à modifier dans `ReservationService::SLOTS`
+et dans `assets/reservation/slots.js`.
+
+## Aperçu Next.js
+
+Le dossier `src/` à la racine du dépôt sert uniquement à la prévisualisation en ligne.
+Il réutilise la même scène 3D, avec sa propre API et sa propre base. Pour le projet PHP,
+seul le dossier `symfony/` est nécessaire.
+
+## À faire avant une mise en production
+
+Espace d’administration, e-mail de confirmation, annulation, limitation du nombre
+de requêtes sur l’API.

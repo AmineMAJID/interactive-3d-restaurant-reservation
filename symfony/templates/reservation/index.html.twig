@@ -1,0 +1,8 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}La Table d’Or — Réservez votre table en 3D{% endblock %}
+
+{% block body %}
+    <main id="reservation" class="rv" data-api-base="{{ app.request.baseUrl }}/api"></main>
+    <noscript>Activez JavaScript pour réserver en ligne.</noscript>
+{% endblock %}

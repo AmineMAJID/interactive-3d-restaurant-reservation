@@ -1,0 +1,15 @@
+[
+  { "id": 1, "seats": 2, "shape": "round", "x": -6.4, "z": -4.7, "zone": "Côté fenêtre" },
+  { "id": 2, "seats": 2, "shape": "round", "x": -3.3, "z": -4.7, "zone": "Côté fenêtre" },
+  { "id": 3, "seats": 4, "shape": "square", "x": 0.2, "z": -4.7, "zone": "Côté fenêtre" },
+  { "id": 4, "seats": 4, "shape": "square", "x": 4.2, "z": -4.7, "zone": "Côté fenêtre" },
+  { "id": 5, "seats": 4, "shape": "round", "x": -5.3, "z": -0.9, "zone": "Salle principale" },
+  { "id": 6, "seats": 6, "shape": "rect", "x": -1.2, "z": -0.9, "zone": "Salle principale" },
+  { "id": 7, "seats": 4, "shape": "round", "x": 3.9, "z": -0.9, "zone": "Salle principale" },
+  { "id": 8, "seats": 4, "shape": "square", "x": -5.3, "z": 3.4, "zone": "Salle principale" },
+  { "id": 9, "seats": 2, "shape": "round", "x": -1.9, "z": 3.4, "zone": "Salle principale" },
+  { "id": 10, "seats": 8, "shape": "round", "x": 2.7, "z": 3.4, "zone": "Table d'honneur" },
+  { "id": 11, "seats": 2, "shape": "round", "x": 10.6, "z": -4.2, "zone": "Terrasse" },
+  { "id": 12, "seats": 4, "shape": "round", "x": 10.6, "z": -0.6, "zone": "Terrasse" },
+  { "id": 13, "seats": 4, "shape": "square", "x": 10.6, "z": 3.5, "zone": "Terrasse" }
+]
