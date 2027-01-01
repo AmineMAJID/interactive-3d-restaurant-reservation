@@ -64,28 +64,38 @@ final class MenuAdminTest extends WebTestCase
     {
         $this->login();
 
-        // Création : intitulé, prix et catégorie obligatoires.
+        // Création : intitulé, prix et catégorie obligatoires ; image facultative.
         $this->client->jsonRequest('POST', '/admin/menu/items', [
             'name' => 'Vacherin glacé', 'price' => 13, 'category' => 'desserts',
             'description' => 'Meringue, glace vanille et fruits rouges.',
+            'image' => 'https://exemple.fr/photos/vacherin.jpg',
             'tags' => ['vegetarien', 'nouveau'],
         ]);
         self::assertResponseStatusCodeSame(201);
         $item = json_decode((string) $this->client->getResponse()->getContent(), true)['item'];
         self::assertSame(13.0, $item['price']);
+        self::assertSame('https://exemple.fr/photos/vacherin.jpg', $item['image']);
         self::assertSame(['vegetarien', 'nouveau'], $item['tags']);
         self::assertFalse($item['signature']);
 
-        // Modification partielle : le nom est conservé, les tags remplacés.
+        // Modification partielle : le nom est conservé, les tags remplacés,
+        // l'image passe en chemin d'asset mapper.
         $this->client->jsonRequest('PATCH', '/admin/menu/items/'.$item['id'], [
             'price' => 14.5, 'tags' => ['sans_gluten'], 'signature' => true,
+            'image' => 'images/menu/vacherin.jpg',
         ]);
         self::assertResponseStatusCodeSame(200);
         $updated = json_decode((string) $this->client->getResponse()->getContent(), true)['item'];
         self::assertSame('Vacherin glacé', $updated['name']);
         self::assertSame(14.5, $updated['price']);
+        self::assertSame('images/menu/vacherin.jpg', $updated['image']);
         self::assertSame(['sans_gluten'], $updated['tags']);
         self::assertTrue($updated['signature']);
+
+        // Image vidée (chaîne vide) : retour à la photo par défaut de la catégorie.
+        $this->client->jsonRequest('PATCH', '/admin/menu/items/'.$item['id'], ['image' => '']);
+        $updated = json_decode((string) $this->client->getResponse()->getContent(), true)['item'];
+        self::assertNull($updated['image']);
 
         // Suppression : un plat ne porte aucune donnée liée.
         $this->client->jsonRequest('DELETE', '/admin/menu/items/'.$item['id']);
@@ -125,9 +135,12 @@ final class MenuAdminTest extends WebTestCase
         $this->client->jsonRequest('POST', '/admin/menu/items', ['name' => 'X', 'price' => 12, 'category' => 'plats', 'tags' => 'vegetarien']);
         self::assertArrayHasKey('tags', $this->responseErrors());
 
-        // Intitulé vide à la création, corps non JSON, plat inconnu.
+        // Intitulé vide à la création, image trop longue, corps non JSON, plat inconnu.
         $this->client->jsonRequest('POST', '/admin/menu/items', ['name' => '   ', 'price' => 12, 'category' => 'plats']);
         self::assertArrayHasKey('name', $this->responseErrors());
+
+        $this->client->jsonRequest('POST', '/admin/menu/items', ['name' => 'X', 'price' => 12, 'category' => 'plats', 'image' => str_repeat('a', 256)]);
+        self::assertArrayHasKey('image', $this->responseErrors());
 
         $this->client->request('POST', '/admin/menu/items', [], [], ['CONTENT_TYPE' => 'application/x-www-form-urlencoded']);
         self::assertResponseStatusCodeSame(415);
@@ -142,11 +155,24 @@ final class MenuAdminTest extends WebTestCase
     {
         $this->login();
 
-        $this->client->jsonRequest('POST', '/admin/menu/items', ['name' => 'Vacherin glacé', 'price' => 13, 'category' => 'desserts']);
+        $this->client->jsonRequest('POST', '/admin/menu/items', [
+            'name' => 'Vacherin glacé', 'price' => 13, 'category' => 'desserts',
+            'image' => 'https://exemple.fr/photos/vacherin.jpg',
+        ]);
         self::assertResponseStatusCodeSame(201);
 
-        $this->client->request('GET', '/carte');
+        $crawler = $this->client->request('GET', '/carte');
         self::assertSelectorTextContains('body', 'Vacherin glacé');
+
+        // L'image dédiée saisie dans l'admin est affichée sur la page publique…
+        $photo = $crawler->filter('img[alt="Vacherin glacé"]');
+        self::assertCount(1, $photo);
+        self::assertSame('https://exemple.fr/photos/vacherin.jpg', (string) $photo->attr('src'));
+
+        // …et « Crème brûlée », sans image dédiée, garde la photo de sa catégorie.
+        $fallback = $crawler->filter('img[alt="Crème brûlée"]');
+        self::assertCount(1, $fallback);
+        self::assertStringContainsString('cat-desserts.jpg', (string) $fallback->attr('src'));
     }
 
     private function login(): void

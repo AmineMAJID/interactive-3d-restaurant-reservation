@@ -360,6 +360,13 @@ if (root) {
     // ---------- Carte ----------
     const priceLabel = (value) => `${Number(value).toFixed(2).replace('.', ',')} €`;
 
+    /** Photo du plat : champ image (URL ou chemin asset mapper) ou image par défaut de la catégorie. */
+    const menuImageSrc = (item) => {
+        const image = item.image ?? '';
+        if (image) return image.startsWith('http') ? image : `/assets/${image.replace(/^\/+/, '')}`;
+        return `/assets/images/menu/cat-${item.category}.jpg`;
+    };
+
     const tagChips = (tags) => (tags ?? []).map((tag) =>
         `<span class="chip">${esc(TAGS.find(([t]) => t === tag)?.[1] ?? tag)}</span>`).join(' ');
 
@@ -373,7 +380,10 @@ if (root) {
             <h3 class="menu-group">${esc(category.label)} <small>${category.items.length} plat(s)</small></h3>
             ${category.items.length ? category.items.map((item) => `
             <div class="row row--wide" data-id="${item.id}">
-                <div class="row-title"><b>${item.signature ? '★ ' : ''}${esc(item.name)}</b><small>${esc(item.description || '')}</small></div>
+                <div class="row-title menu-row">
+                    <img class="menu-thumb" src="${menuImageSrc(item)}" alt="" loading="lazy">
+                    <span><b>${item.signature ? '★ ' : ''}${esc(item.name)}</b><small>${esc(item.description || '')}</small></span>
+                </div>
                 <div class="row-side">
                     <span class="chip">${priceLabel(item.price)}</span>
                     ${tagChips(item.tags)}
@@ -402,6 +412,8 @@ if (root) {
         };
         const description = String(fd.get('description') ?? '').trim();
         if (description) body.description = description;
+        const image = String(fd.get('image') ?? '').trim();
+        if (image) body.image = image;
         const { ok, data } = await request('/admin/menu/items', { method: 'POST', body });
         if (!ok) return toastError(data);
         ui.mForm.reset();
@@ -433,6 +445,8 @@ if (root) {
             <label>Catégorie<select data-f="category">${CATEGORIES.map(([value, label]) =>
                 `<option value="${value}"${value === item.category ? ' selected' : ''}>${label}</option>`).join('')}</select></label>
             <label>Description<textarea data-f="description" rows="2" maxlength="300">${esc(item.description ?? '')}</textarea></label>
+            <label>Image (URL ou chemin)<input type="text" maxlength="255" data-f="image" value="${esc(item.image ?? '')}" placeholder="images/menu/mon-plat.jpg"></label>
+            <p class="admin-note">Laissez vide pour utiliser la photo par défaut de la catégorie.</p>
             <div class="check">${TAGS.map(([value, label]) => `
                 <span><input type="checkbox" data-f="tag-${value}"${item.tags.includes(value) ? ' checked' : ''}> ${label}</span>`).join('')}</div>
             <div class="check"><span><input type="checkbox" data-f="signature"${item.signature ? ' checked' : ''}> Plat signature (★)</span></div>`;
@@ -443,6 +457,7 @@ if (root) {
                 price: Number(fieldValue('price')),
                 category: fieldValue('category'),
                 description: fieldValue('description'),
+                image: fieldValue('image').trim(),
                 tags: TAGS.filter(([value]) => ui.dlgBody.querySelector(`[data-f="tag-${value}"]`)?.checked).map(([value]) => value),
                 signature: ui.dlgBody.querySelector('[data-f="signature"]')?.checked ?? false,
             };

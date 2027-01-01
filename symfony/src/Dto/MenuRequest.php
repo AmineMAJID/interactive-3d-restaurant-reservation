@@ -19,6 +19,7 @@ final class MenuRequest
         public readonly ?string $description,
         public readonly int|float|string|null $price,
         public readonly ?string $category,
+        public readonly ?string $image,
         public readonly mixed $tags,
         public readonly ?bool $signature,
     ) {
@@ -42,6 +43,7 @@ final class MenuRequest
             $text('description'),
             $price,
             $text('category'),
+            $text('image'),
             $data['tags'] ?? null,
             \is_bool($data['signature'] ?? null) ? $data['signature'] : null,
         );

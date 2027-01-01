@@ -59,6 +59,7 @@ final class MenuAdminService
             $request->tags ?? [],
             $request->signature ?? false,
         );
+        $item->setImage($request->image ?: null);
 
         $this->em->persist($item);
         $this->em->flush();
@@ -88,6 +89,10 @@ final class MenuAdminService
         }
         if (null !== $request->category) {
             $item->setCategory($request->category);
+        }
+        if (null !== $request->image) {
+            // Chaîne vide = effacer la photo (retour à l'image de catégorie).
+            $item->setImage('' === $request->image ? null : $request->image);
         }
         if (null !== $request->tags) {
             $item->setTags($request->tags);
@@ -123,6 +128,10 @@ final class MenuAdminService
 
         if (null !== $request->description && \mb_strlen($request->description) > 300) {
             $errors['description'] = 'Description invalide (300 caractères maximum).';
+        }
+
+        if (null !== $request->image && \mb_strlen($request->image) > 255) {
+            $errors['image'] = 'Image invalide (255 caractères maximum).';
         }
 
         if ($isNew && null === $request->price) {

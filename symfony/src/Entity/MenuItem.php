@@ -44,6 +44,10 @@ class MenuItem
     #[ORM\Column(length: 20)]
     private string $category;
 
+    /** Chemin d'accès (asset mapper) ou URL de la photo du plat ; NULL = image par défaut de la catégorie. */
+    #[ORM\Column(length: 255, nullable: true)]
+    private ?string $image = null;
+
     #[ORM\Column(type: Types::JSON)]
     private array $tags = [];
 
@@ -112,6 +116,16 @@ class MenuItem
         $this->category = $category;
     }
 
+    public function getImage(): ?string
+    {
+        return $this->image;
+    }
+
+    public function setImage(?string $image): void
+    {
+        $this->image = $image;
+    }
+
     /** @return list<string> */
     public function getTags(): array
     {
@@ -134,7 +148,7 @@ class MenuItem
         $this->signature = $signature;
     }
 
-    /** @return array{id: int|null, name: string, description: string, price: float, category: string, tags: list<string>, signature: bool} */
+    /** @return array{id: int|null, name: string, description: string, price: float, category: string, image: string|null, tags: list<string>, signature: bool} */
     public function toArray(): array
     {
         return [
@@ -143,6 +157,7 @@ class MenuItem
             'description' => $this->description,
             'price' => $this->getPrice(),
             'category' => $this->category,
+            'image' => $this->image,
             'tags' => $this->tags,
             'signature' => $this->signature,
         ];

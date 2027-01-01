@@ -83,6 +83,8 @@ orbes dorés, étincelles, textes en apparition décalée) avec deux boutons :
   (une catégorie à la fois, navigation clavier aux flèches) ;
 - **filtres rapides** : Végétarien, Sans gluten, Épicé, Nouveau (cumulables,
   état vide explicite) ;
+- **une photo pour chaque plat** : image dédiée définie dans l'admin ou, à
+  défaut, la photo de sa catégorie (`assets/images/menu/cat-*.jpg`) ;
 - **bouton « Réserver une table » toujours accessible** : fixé dans l'en-tête
   collant et rappelé en bas de page — le lien `/#reserver` saute l'accueil et
   ouvre directement la 3D.
@@ -185,12 +187,19 @@ Boissons, Menus & Formules) et les étiquettes (végétarien, sans gluten,
 | Endpoint | Rôle |
 | --- | --- |
 | `GET /admin/menu` | Carte complète, groupée par catégorie |
-| `POST /admin/menu/items` | Ajout — `{"name": "…", "price": 12.5, "category": "plats"}` (`description`, `tags`, `signature` facultatifs) |
-| `PATCH /admin/menu/items/7` | Modification de `name`, `description`, `price`, `category`, `tags`, `signature` |
+| `POST /admin/menu/items` | Ajout — `{"name": "…", "price": 12.5, "category": "plats"}` (`description`, `image`, `tags`, `signature` facultatifs) |
+| `PATCH /admin/menu/items/7` | Modification de `name`, `description`, `price`, `category`, `image`, `tags`, `signature` |
 | `DELETE /admin/menu/items/7` | Suppression — toujours autorisée (aucune donnée liée) |
 
 La page `/carte` reflète aussitôt les changements. La carte initiale est
 insérée par la migration depuis `data/menu.json`.
+
+**Photos des plats** : le champ `image` accepte un chemin d'asset mapper
+(ex. `images/menu/filet-boeuf.jpg`, à déposer dans `assets/images/menu/`) ou
+une URL externe ; vide, le plat affiche la photo par défaut de sa catégorie
+(`cat-entrees.jpg`, `cat-plats.jpg`, `cat-desserts.jpg`, `cat-boissons.jpg`,
+`cat-menus.jpg`). Un champ dédié existe dans le formulaire d'ajout et la
+boîte de dialogue de modification, avec vignette dans la liste.
 
 ## Aperçu Next.js
 

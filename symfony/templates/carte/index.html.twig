@@ -62,7 +62,10 @@
 
             <div class="carte-grid">
                 {% for item in category.items %}
+                    {% set dish_photo = item.image %}
                     <article class="dish" data-tags="{{ item.tags|join(' ') }}">
+                        <img class="dish-photo" loading="lazy" width="640" height="400" alt="{{ item.name }}"
+                             src="{{ dish_photo ? (dish_photo starts with 'http' ? dish_photo : asset(dish_photo)) : asset('images/menu/cat-' ~ item.category ~ '.jpg') }}">
                         <div class="dish-head">
                             <h3>{{ item.name }}</h3>
                             <span class="dish-leader" aria-hidden="true"></span>

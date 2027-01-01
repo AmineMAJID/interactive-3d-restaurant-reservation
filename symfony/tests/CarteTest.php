@@ -73,11 +73,19 @@ final class CarteTest extends WebTestCase
             self::assertSelectorTextContains('.carte-filters', $label);
         }
 
-        // Plats : fiches avec données de filtrage et prix au format français.
+        // Plats : fiches avec données de filtrage, prix au format français,
+        // et une photo pour chaque plat (image dédiée ou par catégorie).
         self::assertGreaterThanOrEqual(20, $crawler->filter('.dish')->count());
         self::assertSelectorExists('.dish[data-tags]');
         self::assertSelectorTextContains('body', 'Crème brûlée');
         self::assertSelectorTextContains('body', '32,00');
+
+        $dishes = $crawler->filter('.dish');
+        self::assertSame($dishes->count(), $crawler->filter('.dish img')->count());
+        $photo = $crawler->filter('img[alt="Crème brûlée"]');
+        self::assertCount(1, $photo);
+        // Pas d'image dédiée en base ici : la photo par défaut de la catégorie s'applique.
+        self::assertStringContainsString('cat-desserts.jpg', (string) $photo->attr('src'));
     }
 
     public function testReserveButtonAlwaysAccessible(): void
