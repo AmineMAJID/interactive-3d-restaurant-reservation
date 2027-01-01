@@ -29,6 +29,14 @@ body { margin: 0; min-height: 100vh; background: radial-gradient(1200px 600px at
 .admin-empty { color: #a99d8d; padding: 24px; text-align: center; background: rgba(22, 16, 13, .6); border: 1px dashed #4a3b2e; border-radius: 12px; }
 .admin-note { margin: 0; color: #a99d8d; font-size: 13px; }
 
+/* Onglet Carte : groupes par catégorie, cases à cocher du dialog. */
+.menu-group { display: flex; align-items: baseline; gap: 8px; margin: 16px 2px 8px; font: 700 16px Georgia, serif; color: #e3b96a; }
+.menu-group:first-child { margin-top: 4px; }
+.menu-group small { font: 400 12px system-ui, sans-serif; color: #a99d8d; }
+.menu-none { margin: 2px 2px 6px; }
+.admin-dialog-body .check { display: flex; flex-wrap: wrap; gap: 4px 14px; text-transform: none; letter-spacing: 0; font-size: 14px; color: #f8efe0; }
+.admin-dialog-body .check input { width: auto; accent-color: #c6913f; }
+
 /* Lignes (planning, tables, clients) */
 .row { display: grid; grid-template-columns: 64px 110px minmax(150px, 1.3fr) 70px minmax(110px, 1fr) 108px auto; gap: 10px; align-items: center; padding: 10px 12px; border-radius: 12px; background: rgba(22, 16, 13, .85); border: 1px solid #3a2d23; margin-bottom: 6px; font-size: 14px; }
 .row--wide { grid-template-columns: 1fr auto; }

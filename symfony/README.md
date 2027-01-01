@@ -36,9 +36,9 @@ php bin/phpunit                                 # tests
 | `src/Controller/CarteController.php` | Page « Voir la carte » |
 | `src/Controller/SecurityController.php` | Connexion / déconnexion employé |
 | `src/Service/ReservationService.php` | Règles métier, anti double réservation |
-| `src/Entity/`, `src/Repository/`, `migrations/` | Tables, réservations, fiches clients et comptes employés (Doctrine) |
+| `src/Entity/`, `src/Repository/`, `migrations/` | Tables, réservations, fiches clients, comptes employés et carte (Doctrine) |
 | `data/tables.json` | Plan de salle initial |
-| `data/menu.json` | Contenu de la carte (catégories, plats, prix, tags) |
+| `data/menu.json` | Carte initiale (insertée par la migration, puis administrable dans `/admin`) |
 | `assets/welcome/` | Écran d'accueil animé (avant la 3D) |
 | `assets/reservation/` | Scène 3D (Three.js) et interface |
 | `assets/carte/` | Onglets et filtres de la page Carte |
@@ -87,9 +87,11 @@ orbes dorés, étincelles, textes en apparition décalée) avec deux boutons :
   collant et rappelé en bas de page — le lien `/#reserver` saute l'accueil et
   ouvre directement la 3D.
 
-Le contenu de la carte se modifie dans `data/menu.json` (nom, description, prix,
-tags, badge « Signature »). Sans JavaScript, toutes les catégories restent
-affichées et les liens de réservation fonctionnent.
+Le contenu de la carte est **lu en base** (table `menu_item`, administrable
+depuis l'onglet « Carte » de `/admin`) ; la carte initiale est insérée par la
+migration depuis `data/menu.json`, comme le plan de salle depuis
+`data/tables.json`. Sans JavaScript, toutes les catégories restent affichées
+et les liens de réservation fonctionnent.
 
 ## Espace employé (authentification)
 
@@ -97,8 +99,8 @@ L'acteur du cahier des charges est l'employé d'accueil : il se connecte pour g�
 l'espace `/admin`, tandis que la réservation 3D reste publique.
 
 - `/login` : formulaire de connexion (CSRF activé, mots de passe hachés argon2id/bcrypt).
-- `/admin` : espace réservé aux employés connectés (`ROLE_EMPLOYEE`) ; les modules de
-  gestion l'y rejoindront (tables, clients, réservations, planning).
+- `/admin` : espace réservé aux employés connectés (`ROLE_EMPLOYEE`) ; modules de
+  gestion : planning, tables, clients, carte.
 - Déconnexion : bouton dans `/admin` (route `/logout`).
 
 Créer le premier compte employé :
@@ -172,6 +174,23 @@ Page unique à trois onglets (assets/admin/admin.js, sans bundler) :
   suppression bloquée si réservations liées ;
 - **Clients** : création, recherche instantanée (nom, téléphone, e-mail),
   modification, suppression bloquée si réservations liées.
+
+### Gérer la carte (employé connecté)
+
+Onglet « Carte » de `/admin` : ajouter, modifier et supprimer les plats affichés
+sur la page publique `/carte`. Les catégories (Entrées, Plats, Desserts,
+Boissons, Menus & Formules) et les étiquettes (végétarien, sans gluten,
+épicé, nouveau) sont normalisées côté serveur.
+
+| Endpoint | Rôle |
+| --- | --- |
+| `GET /admin/menu` | Carte complète, groupée par catégorie |
+| `POST /admin/menu/items` | Ajout — `{"name": "…", "price": 12.5, "category": "plats"}` (`description`, `tags`, `signature` facultatifs) |
+| `PATCH /admin/menu/items/7` | Modification de `name`, `description`, `price`, `category`, `tags`, `signature` |
+| `DELETE /admin/menu/items/7` | Suppression — toujours autorisée (aucune donnée liée) |
+
+La page `/carte` reflète aussitôt les changements. La carte initiale est
+insérée par la migration depuis `data/menu.json`.
 
 ## Aperçu Next.js
 

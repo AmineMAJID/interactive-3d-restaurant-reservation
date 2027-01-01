@@ -2,13 +2,18 @@
 
 namespace App\Tests;
 
+use App\Entity\MenuItem;
+use Doctrine\ORM\EntityManagerInterface;
+use Doctrine\ORM\Tools\SchemaTool;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
 /**
  * Parcours client : écran d'accueil animé avant la scène 3D, puis page
  * « Voir la carte » (onglets par catégorie, filtres rapides, bouton
- * « Réserver une table » toujours accessible).
+ * « Réserver une table » toujours accessible). La carte est lue en base
+ * (table menu_item) : le setUp insère la carte initiale depuis
+ * data/menu.json, comme le fait la migration.
  */
 final class CarteTest extends WebTestCase
 {
@@ -17,6 +22,25 @@ final class CarteTest extends WebTestCase
     protected function setUp(): void
     {
         $this->client = static::createClient();
+
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $tool = new SchemaTool($em);
+        $metadata = $em->getMetadataFactory()->getAllMetadata();
+        $tool->dropSchema($metadata);
+        $tool->createSchema($metadata);
+
+        $json = file_get_contents(__DIR__.'/../data/menu.json');
+        foreach (json_decode((string) $json, true, flags: \JSON_THROW_ON_ERROR)['items'] as $item) {
+            $em->persist(new MenuItem(
+                $item['name'],
+                (float) $item['price'],
+                $item['category'],
+                $item['description'] ?? '',
+                $item['tags'] ?? [],
+                !empty($item['signature']),
+            ));
+        }
+        $em->flush();
     }
 
     public function testWelcomeScreenBefore3d(): void
@@ -66,5 +90,26 @@ final class CarteTest extends WebTestCase
         self::assertGreaterThanOrEqual(2, $crawler.filter('a[href$="#reserver"]')->count());
         self::assertSelectorExists('.carte-top .carte-reserve');
         self::assertSelectorExists('.carte-cta .carte-primary');
+    }
+
+    public function testCarteReflectsDatabaseChanges(): void
+    {
+        // Un plat ajouté en base apparaît sur la page publique…
+        $em = static::getContainer()->get(EntityManagerInterface::class);
+        $em->persist(new MenuItem('Vacherin glacé', 13.0, 'desserts', 'Meringue, glace vanille et fruits rouges.', ['nouveau']));
+        $em->flush();
+
+        $this->client->request('GET', '/carte');
+        self::assertSelectorTextContains('body', 'Vacherin glacé');
+
+        // … et disparaît après suppression.
+        $item = $em->getRepository(MenuItem::class)->findOneBy(['name' => 'Vacherin glacé']);
+        self::assertNotNull($item);
+        $em->remove($item);
+        $em->flush();
+
+        $crawler = $this->client->request('GET', '/carte');
+        self::assertSelectorTextNotContains('body', 'Vacherin glacé');
+        self::assertSelectorTextContains('body', 'Crème brûlée');
     }
 }

@@ -91,8 +91,16 @@ respecter le cahier des charges.
       Boissons, Menus & Formules) avec navigation clavier ; filtres rapides cumulables
       (Végétarien, Sans gluten, Épicé, Nouveau) avec état vide explicite ; bouton
       « Réserver une table » toujours accessible (en-tête collant + bas de page,
-      lien `/#reserver` qui saute l'accueil) ; contenu éditable dans `data/menu.json` ;
-      amélioration progressive sans JavaScript. Tests : `tests/CarteTest.php`.
+      lien `/#reserver` qui saute l'accueil) ; amélioration progressive sans
+      JavaScript. Tests : `tests/CarteTest.php`.
+- [x] **Gestion de la carte dans `/admin`** (4ᵉ onglet « Carte ») : entité
+      `MenuItem` (migration 00007 qui sème la carte initiale depuis `data/menu.json`),
+      API CRUD `/admin/menu[items/{id}]` protégée par le rôle employé (catégories
+      et étiquettes normalisées, prix validé, suppression toujours autorisée),
+      interface : ajout via formulaire, modification via boîte de dialogue
+      (intitulé, prix, catégorie, description, étiquettes, « Signature »),
+      suppression avec confirmation — la page publique `/carte` reflète les
+      changements immédiatement. Tests : `tests/MenuAdminTest.php`.
 
 ## Ordre d'implémentation suggéré
 

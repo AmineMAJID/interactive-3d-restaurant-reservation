@@ -11,6 +11,8 @@ const FRENCH_DATE = (date) => new Intl.DateTimeFormat('fr-FR', {
 
 const STATUS_CLASS = { confirmee: 'badge--confirmee', honoree: 'badge--honoree', annulee: 'badge--annulee' };
 const SHAPES = [['round', 'Ronde'], ['square', 'Carrée'], ['rect', 'Rectangulaire']];
+const CATEGORIES = [['entrees', 'Entrées'], ['plats', 'Plats'], ['desserts', 'Desserts'], ['boissons', 'Boissons'], ['menus', 'Menus & Formules']];
+const TAGS = [['vegetarien', 'Végétarien'], ['sans_gluten', 'Sans gluten'], ['epice', 'Épicé'], ['nouveau', 'Nouveau']];
 
 const root = document.getElementById('admin');
 if (root) {
@@ -23,7 +25,7 @@ if (root) {
     const statuses = JSON.parse(root.dataset.statuses ?? '[]');
     const today = root.dataset.today;
 
-    const state = { date: today, tableId: '', status: '', tables: [], clients: [], clientsLoaded: false };
+    const state = { date: today, tableId: '', status: '', tables: [], clients: [], clientsLoaded: false, menu: [], menuLoaded: false };
 
     let toastTimer;
     function toast(message) {
@@ -59,6 +61,7 @@ if (root) {
             panel.hidden = panel.dataset.panel !== name;
         }
         if (name === 'clients' && !state.clientsLoaded) loadClients();
+        if (name === 'menu' && !state.menuLoaded) loadMenu();
     }
     listen(ui.tabs, 'click', (event) => {
         const button = event.target.closest('button[data-tab]');
@@ -350,6 +353,104 @@ if (root) {
             closeDialog();
             toast('Fiche modifiée.');
             loadClients();
+        };
+        ui.dlg.showModal();
+    }
+
+    // ---------- Carte ----------
+    const priceLabel = (value) => `${Number(value).toFixed(2).replace('.', ',')} €`;
+
+    const tagChips = (tags) => (tags ?? []).map((tag) =>
+        `<span class="chip">${esc(TAGS.find(([t]) => t === tag)?.[1] ?? tag)}</span>`).join(' ');
+
+    function renderMenu() {
+        const total = state.menu.reduce((sum, category) => sum + category.items.length, 0);
+        if (!total) {
+            ui.mRows.innerHTML = '<p class="admin-empty">Carte vide — ajoutez des plats avec le formulaire ci-dessus.</p>';
+            return;
+        }
+        ui.mRows.innerHTML = state.menu.map((category) => `
+            <h3 class="menu-group">${esc(category.label)} <small>${category.items.length} plat(s)</small></h3>
+            ${category.items.length ? category.items.map((item) => `
+            <div class="row row--wide" data-id="${item.id}">
+                <div class="row-title"><b>${item.signature ? '★ ' : ''}${esc(item.name)}</b><small>${esc(item.description || '')}</small></div>
+                <div class="row-side">
+                    <span class="chip">${priceLabel(item.price)}</span>
+                    ${tagChips(item.tags)}
+                    <button type="button" class="btn" data-maction="edit">Modifier</button>
+                    <button type="button" class="btn btn--danger" data-maction="delete">Supprimer</button>
+                </div>
+            </div>`).join('') : '<p class="admin-note menu-none">Aucun plat dans cette catégorie.</p>'}
+        `).join('');
+    }
+
+    async function loadMenu() {
+        const { ok, data } = await request('/admin/menu');
+        if (!ok) return toastError(data);
+        state.menu = data.menu;
+        state.menuLoaded = true;
+        renderMenu();
+    }
+
+    listen(ui.mForm, 'submit', async (event) => {
+        event.preventDefault();
+        const fd = new FormData(ui.mForm);
+        const body = {
+            name: String(fd.get('name') ?? '').trim(),
+            price: Number(fd.get('price')),
+            category: String(fd.get('category')),
+        };
+        const description = String(fd.get('description') ?? '').trim();
+        if (description) body.description = description;
+        const { ok, data } = await request('/admin/menu/items', { method: 'POST', body });
+        if (!ok) return toastError(data);
+        ui.mForm.reset();
+        toast(`« ${data.item.name} » ajouté à la carte.`);
+        loadMenu();
+    });
+
+    listen(ui.mRows, 'click', async (event) => {
+        const button = event.target.closest('button[data-maction]');
+        if (!button) return;
+        const id = Number(button.closest('[data-id]')?.dataset.id);
+        const item = state.menu.flatMap((category) => category.items).find((i) => i.id === id);
+
+        if (button.dataset.maction === 'edit' && item) return openMenuDialog(item);
+        if (button.dataset.maction === 'delete') {
+            if (!window.confirm(`Supprimer « ${item?.name} » de la carte ?`)) return;
+            const { ok, data } = await request(`/admin/menu/items/${id}`, { method: 'DELETE' });
+            if (ok) toast('Plat supprimé de la carte.');
+            else toastError(data);
+            loadMenu();
+        }
+    });
+
+    function openMenuDialog(item) {
+        ui.dlgTitle.textContent = `Modifier « ${item.name} »`;
+        ui.dlgBody.innerHTML = `
+            <label>Intitulé<input type="text" maxlength="100" data-f="name" value="${esc(item.name)}" required></label>
+            <label>Prix (€)<input type="number" step="0.01" min="0.01" max="1000" data-f="price" value="${item.price}" required></label>
+            <label>Catégorie<select data-f="category">${CATEGORIES.map(([value, label]) =>
+                `<option value="${value}"${value === item.category ? ' selected' : ''}>${label}</option>`).join('')}</select></label>
+            <label>Description<textarea data-f="description" rows="2" maxlength="300">${esc(item.description ?? '')}</textarea></label>
+            <div class="check">${TAGS.map(([value, label]) => `
+                <span><input type="checkbox" data-f="tag-${value}"${item.tags.includes(value) ? ' checked' : ''}> ${label}</span>`).join('')}</div>
+            <div class="check"><span><input type="checkbox" data-f="signature"${item.signature ? ' checked' : ''}> Plat signature (★)</span></div>`;
+
+        ui.dlgSave.onclick = async () => {
+            const body = {
+                name: fieldValue('name'),
+                price: Number(fieldValue('price')),
+                category: fieldValue('category'),
+                description: fieldValue('description'),
+                tags: TAGS.filter(([value]) => ui.dlgBody.querySelector(`[data-f="tag-${value}"]`)?.checked).map(([value]) => value),
+                signature: ui.dlgBody.querySelector('[data-f="signature"]')?.checked ?? false,
+            };
+            const { ok, data } = await request(`/admin/menu/items/${item.id}`, { method: 'PATCH', body });
+            if (!ok) return toastError(data);
+            closeDialog();
+            toast('Plat modifié.');
+            loadMenu();
         };
         ui.dlg.showModal();
     }
