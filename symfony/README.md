@@ -90,6 +90,20 @@ réservations. Les champs 3D sont facultatifs à la création (valeurs par défa
 et ajustables ensuite ; la scène 3D lit le plan depuis la base, tout changement
 apparaît donc immédiatement côté client.
 
+### Gérer les fiches clients (employé connecté)
+
+| Endpoint | Rôle |
+| --- | --- |
+| `GET /admin/clients` | Liste triée par nom, avec compteur de réservations ; `?q=…` recherche par nom, téléphone ou e-mail (insensible à la casse) |
+| `POST /admin/clients` | Création — `{"nom": "…", "telephone": "…"}` ou `{"nom": "…", "email": "…"}` (au moins un contact) |
+| `GET /admin/clients/7` | Consultation : la fiche et ses réservations |
+| `PATCH /admin/clients/7` | Modification de `nom`, `telephone`, `email` (champ vide `""` = effacement) |
+| `DELETE /admin/clients/7` | Suppression — refusée si des réservations sont liées (même annulées) |
+
+Un même contact (e-mail insensible à la casse ou téléphone) ne peut correspondre
+qu'à une seule fiche : cohérent avec la réservation publique qui réutilise
+automatiquement la fiche existante.
+
 ## Aperçu Next.js
 
 Le dossier `src/` à la racine du dépôt sert uniquement à la prévisualisation en ligne.

@@ -35,10 +35,12 @@ le cahier des charges.
 - [x] Champs 3D (`shape`, `x`, `z`, `zone`) conservés : facultatifs à la création (valeurs par défaut), modifiables ensuite ; la scène 3D lit le plan depuis la base, donc le CRUD s'y reflète instantanément.
 - [x] Tests : accès protégé, CRUD complet, validations, doublon 409, suppression bloquée, API publique mise à jour.
 
-### 5. CRUD des fiches clients
-- [ ] Endpoints/pages d'administration : lister, créer, modifier, supprimer un client (+ recherche par nom/contact).
-- [ ] Validation du contact (téléphone/e-mail) ; suppression interdite si le client a des réservations.
-- [ ] Tests : CRUD complet, suppression bloquée quand le client a des réservations.
+### 5. CRUD des fiches clients ✅
+- [x] Endpoints d'administration : lister (`GET /admin/clients`, tri par nom + compteur de réservations), créer (`POST`), consulter (`GET /admin/clients/{id}` avec les réservations de la fiche), modifier (`PATCH`), supprimer (`DELETE`) — sous `/admin`, réservés aux employés.
+- [x] Recherche par nom/contact : `GET /admin/clients?q=…` (nom, téléphone ou e-mail, insensible à la casse).
+- [x] Validation du contact (formats téléphone/e-mail identiques à l'API publique), nom 2-80 caractères, au moins un contact obligatoire ; unicité du contact (pas de doublon de fiche, cohérent avec la réutilisation de l'étape 2).
+- [x] Suppression **interdite si le client a des réservations** — même annulées (clé étrangère), refus 409 avec compteur ; la fiche reste modifiable.
+- [x] Tests : accès protégé, CRUD complet, recherche nom/téléphone/e-mail, validations, doublons 409, suppression bloquée.
 
 ### 6. Modifier / annuler une réservation
 - [ ] API `GET /api/reservations/{id}`, `PATCH` (ou `PUT`) pour modifier date, créneau, table, convives, client.

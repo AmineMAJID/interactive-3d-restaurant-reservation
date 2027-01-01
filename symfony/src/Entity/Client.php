@@ -73,4 +73,15 @@ class Client
     {
         $this->email = $email;
     }
+
+    /** @return array{id: int|null, nom: string, telephone: string|null, email: string|null} */
+    public function toArray(): array
+    {
+        return [
+            'id' => $this->id,
+            'nom' => $this->nom,
+            'telephone' => $this->telephone,
+            'email' => $this->email,
+        ];
+    }
 }

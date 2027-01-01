@@ -61,6 +61,26 @@ class Reservation
         return $this->table;
     }
 
+    public function getReservationDate(): \DateTimeImmutable
+    {
+        return $this->reservationDate;
+    }
+
+    public function getStartMinutes(): int
+    {
+        return $this->startMinutes;
+    }
+
+    public function getGuests(): int
+    {
+        return $this->guests;
+    }
+
+    public function getNotes(): ?string
+    {
+        return $this->notes;
+    }
+
     public function getStatus(): ReservationStatus
     {
         return $this->status;
