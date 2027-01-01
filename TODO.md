@@ -90,7 +90,8 @@ respecter le cahier des charges.
 - [x] **Page Carte `/carte`** : onglets par catégorie (Entrées, Plats, Desserts,
       Boissons, Menus & Formules) avec navigation clavier ; filtres rapides cumulables
       (Végétarien, Sans gluten, Épicé, Nouveau) avec état vide explicite ; **une photo
-      pour chaque plat** (image dédiée ou photo de catégorie, `assets/images/menu/`) ;
+      pour chaque plat** (image dédiée ou photo de catégorie, repli automatique si
+      l'URL est cassée, `assets/images/menu/`) ; prix affichés en **DH** ;
       bouton « Réserver une table » toujours accessible (en-tête collant + bas de page,
       lien `/#reserver` qui saute l'accueil) ; amélioration progressive sans
       JavaScript. Tests : `tests/CarteTest.php`.

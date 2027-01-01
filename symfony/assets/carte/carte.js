@@ -3,6 +3,17 @@
 
 const tablist = document.querySelector('.carte-tabs[role="tablist"]');
 const filtersBar = document.querySelector('.carte-filters');
+
+// Si une photo dédiée ne se charge pas (URL cassée), repli sur la photo de
+// la catégorie (passée en data-fallback par le template).
+for (const photo of document.querySelectorAll('img.dish-photo[data-fallback]')) {
+    photo.addEventListener('error', () => {
+        if (photo.dataset.failed) return;
+        photo.dataset.failed = '1';
+        photo.src = photo.dataset.fallback;
+    }, { once: true });
+}
+
 if (tablist && filtersBar) {
     const tabs = [...tablist.querySelectorAll('[role="tab"]')];
     const chips = [...filtersBar.querySelectorAll('[data-filter]')];

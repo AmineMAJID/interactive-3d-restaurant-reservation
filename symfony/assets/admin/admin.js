@@ -358,17 +358,21 @@ if (root) {
     }
 
     // ---------- Carte ----------
-    const priceLabel = (value) => `${Number(value).toFixed(2).replace('.', ',')} €`;
-
-    /** Photo du plat : champ image (URL ou chemin asset mapper) ou image par défaut de la catégorie. */
-    const menuImageSrc = (item) => {
-        const image = item.image ?? '';
-        if (image) return image.startsWith('http') ? image : `/assets/${image.replace(/^\/+/, '')}`;
-        return `/assets/images/menu/cat-${item.category}.jpg`;
-    };
+    const priceLabel = (value) => `${Number(value).toFixed(2).replace('.', ',')} DH`;
 
     const tagChips = (tags) => (tags ?? []).map((tag) =>
         `<span class="chip">${esc(TAGS.find(([t]) => t === tag)?.[1] ?? tag)}</span>`).join(' ');
+
+    /** Photo du plat résolue par l'API (imageUrl) ; si elle est introuvable, photo de catégorie (fallbackUrl). */
+    const listenThumbError = () => {
+        ui.mRows.querySelectorAll('img.menu-thumb').forEach((img) => {
+            img.addEventListener('error', () => {
+                if (img.dataset.failed) return;
+                img.dataset.failed = '1';
+                img.src = img.dataset.fallback;
+            }, { once: true });
+        });
+    };
 
     function renderMenu() {
         const total = state.menu.reduce((sum, category) => sum + category.items.length, 0);
@@ -381,7 +385,7 @@ if (root) {
             ${category.items.length ? category.items.map((item) => `
             <div class="row row--wide" data-id="${item.id}">
                 <div class="row-title menu-row">
-                    <img class="menu-thumb" src="${menuImageSrc(item)}" alt="" loading="lazy">
+                    <img class="menu-thumb" src="${esc(item.imageUrl)}" alt="" loading="lazy" data-fallback="${esc(item.fallbackUrl)}">
                     <span><b>${item.signature ? '★ ' : ''}${esc(item.name)}</b><small>${esc(item.description || '')}</small></span>
                 </div>
                 <div class="row-side">
@@ -392,6 +396,7 @@ if (root) {
                 </div>
             </div>`).join('') : '<p class="admin-note menu-none">Aucun plat dans cette catégorie.</p>'}
         `).join('');
+        listenThumbError();
     }
 
     async function loadMenu() {
@@ -414,6 +419,9 @@ if (root) {
         if (description) body.description = description;
         const image = String(fd.get('image') ?? '').trim();
         if (image) body.image = image;
+        const tags = TAGS.filter(([value]) => ui.mForm.querySelector(`[name="tag-${value}"]`)?.checked).map(([value]) => value);
+        if (tags.length) body.tags = tags;
+        if (ui.mForm.querySelector('[name="signature"]')?.checked) body.signature = true;
         const { ok, data } = await request('/admin/menu/items', { method: 'POST', body });
         if (!ok) return toastError(data);
         ui.mForm.reset();
@@ -441,12 +449,12 @@ if (root) {
         ui.dlgTitle.textContent = `Modifier « ${item.name} »`;
         ui.dlgBody.innerHTML = `
             <label>Intitulé<input type="text" maxlength="100" data-f="name" value="${esc(item.name)}" required></label>
-            <label>Prix (€)<input type="number" step="0.01" min="0.01" max="1000" data-f="price" value="${item.price}" required></label>
+            <label>Prix (DH)<input type="number" step="0.01" min="0.01" max="1000" data-f="price" value="${item.price}" required></label>
             <label>Catégorie<select data-f="category">${CATEGORIES.map(([value, label]) =>
                 `<option value="${value}"${value === item.category ? ' selected' : ''}>${label}</option>`).join('')}</select></label>
             <label>Description<textarea data-f="description" rows="2" maxlength="300">${esc(item.description ?? '')}</textarea></label>
             <label>Image (URL ou chemin)<input type="text" maxlength="255" data-f="image" value="${esc(item.image ?? '')}" placeholder="images/menu/mon-plat.jpg"></label>
-            <p class="admin-note">Laissez vide pour utiliser la photo par défaut de la catégorie.</p>
+            <p class="admin-note">Lien direct vers l'image (se termine par .jpg ou .png, ex. https://i.imgur.com/abc123.jpg) ou chemin du projet — vide : photo par défaut de la catégorie.</p>
             <div class="check">${TAGS.map(([value, label]) => `
                 <span><input type="checkbox" data-f="tag-${value}"${item.tags.includes(value) ? ' checked' : ''}> ${label}</span>`).join('')}</div>
             <div class="check"><span><input type="checkbox" data-f="signature"${item.signature ? ' checked' : ''}> Plat signature (★)</span></div>`;

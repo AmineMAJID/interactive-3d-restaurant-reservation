@@ -196,10 +196,14 @@ insérée par la migration depuis `data/menu.json`.
 
 **Photos des plats** : le champ `image` accepte un chemin d'asset mapper
 (ex. `images/menu/filet-boeuf.jpg`, à déposer dans `assets/images/menu/`) ou
-une URL externe ; vide, le plat affiche la photo par défaut de sa catégorie
+une **URL directe** vers le fichier image — elle doit se terminer par
+`.jpg`/`.png`/`.webp` (ex. `https://i.imgur.com/abc123.jpg`), pas vers une
+page comme un album Imgur (`imgur.com/a/…` renvoie du HTML, pas une image) ;
+vide, le plat affiche la photo par défaut de sa catégorie
 (`cat-entrees.jpg`, `cat-plats.jpg`, `cat-desserts.jpg`, `cat-boissons.jpg`,
-`cat-menus.jpg`). Un champ dédié existe dans le formulaire d'ajout et la
-boîte de dialogue de modification, avec vignette dans la liste.
+`cat-menus.jpg`). Une URL cassée retombe automatiquement sur la photo de
+catégorie. Un champ dédié existe dans le formulaire d'ajout et la boîte de
+dialogue de modification, avec vignette dans la liste.
 
 ## Aperçu Next.js
 

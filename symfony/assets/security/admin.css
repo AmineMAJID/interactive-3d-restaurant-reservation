@@ -21,6 +21,8 @@ body { margin: 0; min-height: 100vh; background: radial-gradient(1200px 600px at
 .admin-filters input, .admin-filters select { padding: 8px 10px; border-radius: 8px; border: 1px solid #4a3b2e; background: #221914; color: #fff6e8; font: 14px system-ui, sans-serif; color-scheme: dark; }
 .admin-create { display: flex; flex-wrap: wrap; gap: 8px; padding: 12px; border-radius: 14px; background: rgba(22, 16, 13, .9); border: 1px solid rgba(227, 185, 106, .25); margin-bottom: 14px; }
 .admin-create input, .admin-create select { padding: 8px 10px; border-radius: 8px; border: 1px solid #4a3b2e; background: #221914; color: #fff6e8; font: 14px system-ui, sans-serif; color-scheme: dark; }
+.admin-create-checks { flex-basis: 100%; display: flex; flex-wrap: wrap; align-items: center; gap: 4px 16px; color: #f8efe0; font-size: 14px; }
+.admin-create-checks input { width: auto; accent-color: #c6913f; color-scheme: dark; }
 
 .admin-day { margin: 0 0 10px; font: 700 18px Georgia, serif; color: #e3b96a; text-transform: capitalize; }
 .admin-summary { display: flex; flex-wrap: wrap; gap: 8px; margin-bottom: 12px; }

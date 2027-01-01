@@ -65,11 +65,12 @@
                     {% set dish_photo = item.image %}
                     <article class="dish" data-tags="{{ item.tags|join(' ') }}">
                         <img class="dish-photo" loading="lazy" width="640" height="400" alt="{{ item.name }}"
+                             data-fallback="{{ asset('images/menu/cat-' ~ item.category ~ '.jpg') }}"
                              src="{{ dish_photo ? (dish_photo starts with 'http' ? dish_photo : asset(dish_photo)) : asset('images/menu/cat-' ~ item.category ~ '.jpg') }}">
                         <div class="dish-head">
                             <h3>{{ item.name }}</h3>
                             <span class="dish-leader" aria-hidden="true"></span>
-                            <strong class="dish-price">{{ item.price|number_format(2, ',', ' ') }}&nbsp;€</strong>
+                            <strong class="dish-price">{{ item.price|number_format(2, ',', ' ') }}&nbsp;DH</strong>
                         </div>
                         <p class="dish-desc">{{ item.description }}</p>
                         {% if item.tags is not empty or item.signature %}

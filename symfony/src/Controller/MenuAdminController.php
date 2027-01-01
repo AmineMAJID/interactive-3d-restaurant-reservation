@@ -6,6 +6,7 @@ use App\Dto\MenuRequest;
 use App\Service\BookingException;
 use App\Service\MenuAdminService;
 use Symfony\Bundle\FrameworkBundle\Controller\AbstractController;
+use Symfony\Component\Asset\Packages;
 use Symfony\Component\HttpFoundation\Exception\JsonException;
 use Symfony\Component\HttpFoundation\JsonResponse;
 use Symfony\Component\HttpFoundation\Request;
@@ -18,14 +19,36 @@ use Symfony\Component\Routing\Attribute\Route;
  */
 final class MenuAdminController extends AbstractController
 {
-    public function __construct(private readonly MenuAdminService $menu)
-    {
+    public function __construct(
+        private readonly MenuAdminService $menu,
+        private readonly Packages $assets,
+    ) {
     }
 
     #[Route('/admin/menu', name: 'admin_menu_list', methods: ['GET'])]
     public function list(): JsonResponse
     {
-        return $this->ok(['menu' => $this->menu->list()]);
+        $menu = $this->menu->list();
+
+        // URL d'image résolue par le gestionnaire d'assets de Symfony (même
+        // mécanisme que la page /carte : préfixe et version gérés) + URL de
+        // repli (photo de catégorie) si la photo dédiée est introuvable.
+        foreach ($menu as $index => $category) {
+            $menu[$index]['items'] = array_map(
+                function (array $item): array {
+                    $item['fallbackUrl'] = $this->assets->getUrl('images/menu/cat-'.$item['category'].'.jpg');
+                    $image = (string) ($item['image'] ?? '');
+                    $item['imageUrl'] = '' === $image
+                        ? $item['fallbackUrl']
+                        : (str_starts_with($image, 'http') ? $image : $this->assets->getUrl($image));
+
+                    return $item;
+                },
+                $category['items'],
+            );
+        }
+
+        return $this->ok(['menu' => $menu]);
     }
 
     #[Route('/admin/menu/items', name: 'admin_menu_create', methods: ['POST'])]

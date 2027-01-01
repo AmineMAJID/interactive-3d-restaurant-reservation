@@ -58,6 +58,11 @@ final class MenuAdminTest extends WebTestCase
         self::assertSame(9.0, $desserts[0]['price']);
         self::assertSame(['sans_gluten'], $desserts[0]['tags']);
         self::assertTrue($desserts[0]['signature']);
+
+        // L'API fournit l'URL d'image résolue par le gestionnaire d'assets
+        // (photo de catégorie ici, le plat n'ayant pas d'image dédiée).
+        self::assertStringContainsString('cat-desserts.jpg', (string) $desserts[0]['imageUrl']);
+        self::assertStringContainsString('cat-desserts.jpg', (string) $desserts[0]['fallbackUrl']);
     }
 
     public function testCreateUpdateAndDelete(): void

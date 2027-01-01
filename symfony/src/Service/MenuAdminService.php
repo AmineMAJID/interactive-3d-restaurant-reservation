@@ -139,7 +139,7 @@ final class MenuAdminService
         } elseif (null !== $request->price && !\is_numeric($request->price)) {
             $errors['price'] = 'Prix invalide (nombre attendu).';
         } elseif (null !== $request->price && ((float) $request->price <= 0 || (float) $request->price > 1000)) {
-            $errors['price'] = 'Prix invalide (entre 0,01 et 1000 €).';
+            $errors['price'] = 'Prix invalide (entre 0,01 et 1000 DH).';
         }
 
         if ($isNew && null === $request->category) {

@@ -72,7 +72,7 @@
     <section data-panel="menu" hidden>
         <form class="admin-create" data-ref="mForm">
             <input name="name" type="text" maxlength="100" placeholder="Intitulé du plat" required>
-            <input name="price" type="number" step="0.01" min="0.01" max="1000" placeholder="Prix (€)" required>
+            <input name="price" type="number" step="0.01" min="0.01" max="1000" placeholder="Prix (DH)" required>
             <select name="category" aria-label="Catégorie">
                 <option value="entrees">Entrées</option>
                 <option value="plats">Plats</option>
@@ -81,8 +81,15 @@
                 <option value="menus">Menus &amp; Formules</option>
             </select>
             <input name="description" type="text" maxlength="300" placeholder="Description (facultatif)">
-            <input name="image" type="text" maxlength="255" placeholder="Image (URL ou chemin, facultatif)">
+            <input name="image" type="text" maxlength="255" placeholder="Image : URL directe (.jpg) ou chemin">
             <button type="submit" class="btn btn--gold">Ajouter</button>
+            <div class="admin-create-checks">
+                <span><input type="checkbox" name="tag-vegetarien"> Végétarien</span>
+                <span><input type="checkbox" name="tag-sans_gluten"> Sans gluten</span>
+                <span><input type="checkbox" name="tag-epice"> Épicé</span>
+                <span><input type="checkbox" name="tag-nouveau"> Nouveau</span>
+                <span><input type="checkbox" name="signature"> Signature ★</span>
+            </div>
         </form>
         <p class="admin-note">La carte est affichée sur la page « Voir la carte » (/carte).</p>
         <div class="admin-rows" data-ref="mRows"></div>
