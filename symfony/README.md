@@ -104,6 +104,20 @@ Un même contact (e-mail insensible à la casse ou téléphone) ne peut correspo
 qu'à une seule fiche : cohérent avec la réservation publique qui réutilise
 automatiquement la fiche existante.
 
+### Modifier ou annuler une réservation (employé connecté)
+
+| Endpoint | Rôle |
+| --- | --- |
+| `GET /admin/reservations/{référence}` | Consultation : créneau, table, convives, notes, fiche client |
+| `PATCH /admin/reservations/{référence}` | Modification partielle : `date`, `time`, `tableId`, `guests`, `clientId`, `notes` |
+| `PATCH /admin/reservations/{référence}/status` | Statut : `{"status": "honoree"}` ou `{"status": "annulee"}` |
+| `DELETE /admin/reservations/{référence}` | **Annulation** (statut « annulée », jamais de suppression physique) — idempotent |
+
+Toutes les règles métier sont re-validées à chaque modification : capacité de la
+table, créneaux de 2 h sans chevauchement (la réservation modifiée est exclue de
+son propre contrôle), date pas dans le passé et dans les 60 jours, créneau
+ouvert. Une réservation annulée est définitive et ne peut plus être modifiée.
+
 ## Aperçu Next.js
 
 Le dossier `src/` à la racine du dépôt sert uniquement à la prévisualisation en ligne.

@@ -42,13 +42,12 @@ le cahier des charges.
 - [x] Suppression **interdite si le client a des réservations** — même annulées (clé étrangère), refus 409 avec compteur ; la fiche reste modifiable.
 - [x] Tests : accès protégé, CRUD complet, recherche nom/téléphone/e-mail, validations, doublons 409, suppression bloquée.
 
-### 6. Modifier / annuler une réservation
-- [ ] API `GET /api/reservations/{id}`, `PATCH` (ou `PUT`) pour modifier date, créneau, table, convives, client.
-- [ ] Re-valider à chaque modification : capacité de la table, chevauchement 2 h, date/créneau valides
-      (en excluant la réservation elle-même du contrôle de conflit).
-- [ ] Annulation : passage au statut `annulée` (recommandé) plutôt que suppression physique.
-- [ ] Interface d'administration pour modifier/annuler une réservation.
-- [ ] Tests : modification valide, modification qui crée un conflit rejetée, annulation effective.
+### 6. Modifier / annuler une réservation ✅
+- [x] API sous `/admin` (employé) : `GET /admin/reservations/{référence}` (détail + fiche client), `PATCH` (modification partielle : date, créneau, table, convives, clientId, notes), `DELETE` (annulation logique, idempotent) + `PATCH …/status` de l'étape 3. La référence remplace l'id interne, plus parlant pour l'accueil.
+- [x] Re-validation à chaque modification : capacité de la table finale, chevauchement 2 h **en excluant la réservation elle-même du contrôle de conflit**, date/créneau valides (slotErrors). Types de payload invalides rejetés (pas d'ignorance silencieuse).
+- [x] Annulation : passage au statut `annulée` via DELETE (aucune suppression physique, historique conservé) ; réservation annulée définitive → 422 sur toute modification ultérieure.
+- [x] Interface : endpoints consommés par la page planning de l'étape 7 (les pages UI arrivent avec le module planning).
+- [x] Tests : modification partielle valide, changement de client, conflit rejeté / soi-même exclu, validations (capacité, date passée, créneau hors service, types), annulation logique + créneau libéré.
 
 ### 7. Planning journalier + filtres
 - [ ] Page « Planning du jour » : réservations d'une date donnée, triées par créneau (et/ou par table).

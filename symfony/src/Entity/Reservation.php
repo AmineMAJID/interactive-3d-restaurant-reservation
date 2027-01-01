@@ -81,6 +81,42 @@ class Reservation
         return $this->notes;
     }
 
+    public function getId(): ?int
+    {
+        return $this->id;
+    }
+
+    /** Modification par l'employé : re-association d'une table. */
+    public function setTable(RestaurantTable $table): void
+    {
+        $this->table = $table;
+    }
+
+    public function setClient(Client $client): void
+    {
+        $this->client = $client;
+    }
+
+    public function setReservationDate(\DateTimeImmutable $reservationDate): void
+    {
+        $this->reservationDate = $reservationDate;
+    }
+
+    public function setStartMinutes(int $startMinutes): void
+    {
+        $this->startMinutes = $startMinutes;
+    }
+
+    public function setGuests(int $guests): void
+    {
+        $this->guests = $guests;
+    }
+
+    public function setNotes(?string $notes): void
+    {
+        $this->notes = $notes;
+    }
+
     public function getStatus(): ReservationStatus
     {
         return $this->status;

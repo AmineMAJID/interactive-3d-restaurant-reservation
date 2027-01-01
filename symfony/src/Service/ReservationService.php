@@ -3,6 +3,7 @@
 namespace App\Service;
 
 use App\Dto\ReservationRequest;
+use App\Dto\ReservationUpdateRequest;
 use App\Entity\Client;
 use App\Entity\Reservation;
 use App\Entity\ReservationStatus;
@@ -90,24 +91,110 @@ final class ReservationService
         return $reservation ?? throw new BookingException('Cette table vient d’être réservée sur ce créneau.', 409);
     }
 
+    /** Détail complet d'une réservation pour l'interface employé. */
+    public function detail(Reservation $reservation): array
+    {
+        return [
+            'reference' => $reservation->getReference(),
+            'status' => $reservation->getStatus()->value,
+            'label' => $reservation->getStatus()->label(),
+            'date' => $reservation->getReservationDate()->format('Y-m-d'),
+            'time' => $this->toTime($reservation->getStartMinutes()),
+            'tableId' => $reservation->getTable()->getId(),
+            'tableZone' => $reservation->getTable()->getZone(),
+            'guests' => $reservation->getGuests(),
+            'notes' => $reservation->getNotes(),
+            'client' => $reservation->getClient()->toArray(),
+        ];
+    }
+
+    /**
+     * Modification par l'employé : mêmes règles que la création (capacité,
+     * créneau de 2 h sans chevauchement, date et créneau valides), en
+     * excluant la réservation modifiée de son propre contrôle de conflit.
+     */
+    public function update(Reservation $reservation, ReservationUpdateRequest $request): Reservation
+    {
+        if (ReservationStatus::Annulee === $reservation->getStatus()) {
+            throw new BookingException('Une réservation annulée est définitive : elle ne peut plus être modifiée.', 422);
+        }
+
+        $finalDate = $request->date ?? $reservation->getReservationDate()->format('Y-m-d');
+        $finalTime = $request->time ?? $this->toTime($reservation->getStartMinutes());
+        $finalGuests = $request->guests ?? $reservation->getGuests();
+
+        $errors = [];
+        if (null !== $request->date || null !== $request->time) {
+            $errors = $this->slotErrors($finalDate, $finalTime);
+        }
+
+        $table = $reservation->getTable();
+        if (null !== $request->tableId && $request->tableId !== $table->getId()) {
+            $table = $this->em->find(RestaurantTable::class, $request->tableId)
+                ?? throw new BookingException('Table inconnue.', 404);
+        }
+
+        if ((null !== $request->guests || null !== $request->tableId)
+            && ($finalGuests < 1 || $finalGuests > $table->getSeats())) {
+            $errors['guests'] = sprintf('Entre 1 et %d convives pour cette table.', $table->getSeats());
+        }
+
+        $client = $reservation->getClient();
+        if (null !== $request->clientId && $request->clientId !== $client->getId()) {
+            $client = $this->em->find(Client::class, $request->clientId)
+                ?? throw new BookingException('Client inconnu.', 404);
+        }
+
+        if ($errors) {
+            throw new BookingException('Vérifiez les informations saisies.', 422, $errors);
+        }
+
+        // Cahier des charges : pas de chevauchement pour une même table.
+        // Inutile si seuls les convives, la fiche client ou les notes changent.
+        $tableMoved = null !== $request->tableId && $table->getId() !== $reservation->getTable()->getId();
+        if (null !== $request->date || null !== $request->time || $tableMoved) {
+            if (\in_array($table->getId(), $this->takenTableIds($finalDate, $finalTime, $reservation), true)) {
+                throw new BookingException('Cette table est déjà réservée sur ce créneau.', 409);
+            }
+        }
+
+        $reservation->setTable($table);
+        $reservation->setClient($client);
+        $reservation->setReservationDate(new \DateTimeImmutable($finalDate));
+        $reservation->setStartMinutes($this->toMinutes($finalTime));
+        $reservation->setGuests($finalGuests);
+        if (null !== $request->notes) {
+            $reservation->setNotes('' === $request->notes ? null : $request->notes);
+        }
+        $this->em->flush();
+
+        return $reservation;
+    }
+
     /** @return list<int> */
-    private function takenTableIds(string $date, string $time): array
+    private function takenTableIds(string $date, string $time, ?Reservation $exclude = null): array
     {
         $start = $this->toMinutes($time);
 
-        $ids = $this->em->createQuery(
-            'SELECT IDENTITY(r.table) FROM App\Entity\Reservation r
+        $dql = 'SELECT IDENTITY(r.table) FROM App\Entity\Reservation r
              WHERE r.reservationDate = :date AND r.status <> :cancelled
-               AND r.startMinutes > :min AND r.startMinutes < :max'
-        )
+               AND r.startMinutes > :min AND r.startMinutes < :max';
+        if (null !== $exclude) {
+            $dql .= ' AND r.id <> :excluded';
+        }
+
+        $query = $this->em->createQuery($dql)
             ->setParameter('date', new \DateTimeImmutable($date), 'date_immutable')
             // Cahier des charges : une réservation annulée ne bloque plus la table.
             ->setParameter('cancelled', ReservationStatus::Annulee->value)
             ->setParameter('min', $start - self::DURATION_MINUTES)
-            ->setParameter('max', $start + self::DURATION_MINUTES)
-            ->getSingleColumnResult();
+            ->setParameter('max', $start + self::DURATION_MINUTES);
 
-        return array_map(intval(...), $ids);
+        if (null !== $exclude) {
+            $query->setParameter('excluded', $exclude->getId());
+        }
+
+        return array_map(intval(...), $query->getSingleColumnResult());
     }
 
     private function toMinutes(string $time): int
@@ -115,6 +202,11 @@ final class ReservationService
         [$hours, $minutes] = array_map(intval(...), explode(':', $time));
 
         return $hours * 60 + $minutes;
+    }
+
+    private function toTime(int $minutes): string
+    {
+        return sprintf('%02d:%02d', intdiv($minutes, 60), $minutes % 60);
     }
 
     /** @return array<string, string> */
