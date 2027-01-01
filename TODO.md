@@ -1,0 +1,97 @@
+# TODO — Conformité au cahier des charges « Gestion des réservations d'un restaurant »
+
+Acteur : **Employé d'accueil**. Le projet actuel contient une réservation publique 3D
+(Symfony + aperçu Next.js) qui couvre déjà : recherche de disponibilité par date/créneau,
+contrôle de capacité, créneaux de 2 h sans chevauchement (avec verrou), validation des champs
+et tests de réservation/conflit. Les points ci-dessous sont **ce qu'il manque** pour respecter
+le cahier des charges.
+
+## P0 — Indispensable (fonctionnalités demandées)
+
+### 1. Authentification de l'employé (connexion / déconnexion) ✅
+- [x] Créer l'entité `User` : `id`, `identifiant`, `mot de passe haché` (modèle de données du cahier).
+- [x] Installer/configurer `symfony/security-bundle` (ajouté à `composer.json` + `bundles.php` ; CSRF inclus car dépendance directe du bundle).
+- [x] Page de connexion + déconnexion, firewall sur les routes d'administration (`/admin` protégé par `ROLE_EMPLOYEE` ; les futures API de gestion y seront ajoutées).
+- [x] Commande pour créer le premier compte employé (`app:create-user`, mot de passe haché via le hasher Symfony).
+- [x] Tests : accès refusé sans connexion, connexion/déconnexion fonctionnelles (`tests/AuthTest.php`).
+
+### 2. Entité Client + lien Réservation → Client
+- [ ] Créer l'entité `Client` : `id`, `nom`, `contact` (téléphone et/ou e-mail), migration Doctrine.
+- [ ] Ajouter la relation `Reservation.client` (ManyToOne, `client_id` NOT NULL) et migrer les données
+      existantes (nom/téléphone/e-mail actuellement dénormalisés dans `Reservation`).
+- [ ] Modifier `ReservationRequest` et `ReservationService` pour associer un client existant
+      (ou créer le client à la volée depuis le formulaire).
+- [ ] Tests : réservation liée à un client, client inconnu rejeté.
+
+### 3. Statut de la réservation (confirmée / honorée / annulée)
+- [ ] Ajouter le champ `statut` à `Reservation` (enum ou constantes : `CONFIRMED`, `HONORED`, `CANCELLED`),
+      valeur par défaut `confirmée`, migration.
+- [ ] **Règle métier** : une réservation `annulée` ne bloque plus la table — exclure les annulées
+      de `takenTableIds()` (Symfony) et de la requête de conflit (Next.js).
+- [ ] Définir les transitions autorisées (ex. confirmée → honorée ou annulée ; pas de retour depuis annulée).
+- [ ] API + interface pour changer le statut (boutons « Marquer honorée », « Annuler »).
+- [ ] Tests : annulation libère la table, statut honoré enregistré, transition invalide rejetée.
+
+### 4. CRUD des tables (numéro + capacité)
+- [ ] Endpoints/pages d'administration : lister, créer, modifier, supprimer une table.
+- [ ] Validation : numéro unique, capacité ≥ 1 (et cohérente avec la forme si conservée).
+- [ ] Suppression **interdite si des réservations sont liées** (consigne « suppression si aucune donnée liée »).
+- [ ] Décider du sort des champs 3D (`shape`, `x`, `z`, `zone`) : les conserver dans le CRUD ou les
+      rendre optionnels — actuellement les tables sont uniquement insérées par migration depuis `data/tables.json`.
+- [ ] Tests : CRUD complet, suppression bloquée quand la table a des réservations.
+
+### 5. CRUD des fiches clients
+- [ ] Endpoints/pages d'administration : lister, créer, modifier, supprimer un client (+ recherche par nom/contact).
+- [ ] Validation du contact (téléphone/e-mail) ; suppression interdite si le client a des réservations.
+- [ ] Tests : CRUD complet, suppression bloquée quand le client a des réservations.
+
+### 6. Modifier / annuler une réservation
+- [ ] API `GET /api/reservations/{id}`, `PATCH` (ou `PUT`) pour modifier date, créneau, table, convives, client.
+- [ ] Re-valider à chaque modification : capacité de la table, chevauchement 2 h, date/créneau valides
+      (en excluant la réservation elle-même du contrôle de conflit).
+- [ ] Annulation : passage au statut `annulée` (recommandé) plutôt que suppression physique.
+- [ ] Interface d'administration pour modifier/annuler une réservation.
+- [ ] Tests : modification valide, modification qui crée un conflit rejetée, annulation effective.
+
+### 7. Planning journalier + filtres
+- [ ] Page « Planning du jour » : réservations d'une date donnée, triées par créneau (et/ou par table).
+- [ ] Filtres par **table** et par **statut** (demandés par le cahier) ; ajouter si possible un filtre par client.
+- [ ] API correspondante (`GET /api/reservations?date=…&tableId=…&status=…`).
+- [ ] Tests : planning d'un jour donné, filtres table/statut.
+
+### 8. Recherche de disponibilité par nombre de personnes
+- [ ] L'API `GET /api/availability` accepte déjà `date` et `time` ; ajouter le paramètre `guests`
+      et ne renvoyer que les tables libres **avec une capacité suffisante** (aujourd'hui le front
+      affiche « Trop petite » mais l'API renvoie toutes les tables).
+- [ ] Aligner l'aperçu Next.js (`src/app/api/availability/route.ts`) sur le même comportement.
+
+## P1 — Consignes communes et robustesse
+
+- [ ] **Contrôle des accès** : protéger toutes les routes de gestion — en place pour `/admin` (étape 1) ;
+      à appliquer aux futures API de gestion quand elles seront créées.
+- [ ] **CSRF** : tokens sur les formulaires HTML d'administration (l'API JSON publique en est dispensée par conception).
+- [ ] **Validation des champs** partout (tables, clients, réservations, statut) avec messages d'erreur clairs.
+- [ ] **Mots de passe hachés** : aucun mot de passe en clair (à faire avec l'entité `User`, point 1).
+- [ ] Tests d'intégration pour chaque nouvelle fonctionnalité (auth, CRUD, statut, planning, filtres).
+- [ ] Clarifier la stack : le dossier `src/` (Next.js) est un aperçu qui duplique la logique Symfony.
+      Soit le supprimer, soit l'aligner (auth, client, statut, CRUD) pour éviter toute divergence.
+- [ ] Mettre à jour `symfony/README.md` (la section « À faire avant une mise en production » est
+      aujourd'hui générique : espace admin, e-mail, annulation, rate limiting).
+
+## P2 — Bonus (non demandé par le cahier, mais utile)
+
+- [ ] E-mail de confirmation au client lors de la réservation.
+- [ ] Limitation du nombre de requêtes sur l'API publique (rate limiting).
+- [ ] Export du planning (CSV/PDF) pour l'accueil.
+- [ ] Historique des modifications d'une réservation (`updatedAt`, journal d'audit).
+
+## Ordre d'implémentation suggéré
+
+1. Entité `User` + sécurité + connexion/déconnexion (point 1) — débloque le contrôle des accès.
+2. Entité `Client` + lien `Reservation.client` (point 2) — base des CRUD et du planning.
+3. Champ `statut` + règle « annulée ne bloque plus » (point 3).
+4. CRUD tables et clients (points 4 et 5).
+5. Modification/annulation de réservation (point 6).
+6. Planning journalier + filtres (point 7).
+7. Paramètre `guests` sur la disponibilité (point 8).
+8. Tests, documentation, puis décision sur l'aperçu Next.js (P1/P2).
