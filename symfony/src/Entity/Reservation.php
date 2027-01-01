@@ -51,6 +51,11 @@ class Reservation
         return $this->reference;
     }
 
+    public function getCreatedAt(): \DateTimeImmutable
+    {
+        return $this->createdAt;
+    }
+
     public function getClient(): Client
     {
         return $this->client;

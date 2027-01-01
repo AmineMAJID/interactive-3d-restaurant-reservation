@@ -118,6 +118,29 @@ table, créneaux de 2 h sans chevauchement (la réservation modifiée est exclue
 son propre contrôle), date pas dans le passé et dans les 60 jours, créneau
 ouvert. Une réservation annulée est définitive et ne peut plus être modifiée.
 
+### Planning journalier (employé connecté)
+
+| Endpoint | Rôle |
+| --- | --- |
+| `GET /admin/planning` | Journée courante (heure de Paris) |
+| `GET /admin/planning?date=YYYY-MM-DD` | Journée choisie (les jours passés sont consultables) |
+| `…&tableId=4` | Filtre par table |
+| `…&status=confirmee\|honoree\|annulee` | Filtre par statut (combinable avec `tableId`) |
+
+Réponse : réservations triées par créneau puis table (créneau, table, convives,
+notes, fiche client) + résumé de la journée indépendant des filtres.
+
+### Interface employé (`/admin`)
+
+Page unique à trois onglets (assets/admin/admin.js, sans bundler) :
+
+- **Planning** : date + filtres table/statut, résumé du jour, actions par
+  réservation (« Honorée », « Annuler », « Modifier » via boîte de dialogue) ;
+- **Tables** : création, modification (places, forme, zone, position 3D),
+  suppression bloquée si réservations liées ;
+- **Clients** : création, recherche instantanée (nom, téléphone, e-mail),
+  modification, suppression bloquée si réservations liées.
+
 ## Aperçu Next.js
 
 Le dossier `src/` à la racine du dépôt sert uniquement à la prévisualisation en ligne.

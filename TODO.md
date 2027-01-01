@@ -49,11 +49,11 @@ le cahier des charges.
 - [x] Interface : endpoints consommés par la page planning de l'étape 7 (les pages UI arrivent avec le module planning).
 - [x] Tests : modification partielle valide, changement de client, conflit rejeté / soi-même exclu, validations (capacité, date passée, créneau hors service, types), annulation logique + créneau libéré.
 
-### 7. Planning journalier + filtres
-- [ ] Page « Planning du jour » : réservations d'une date donnée, triées par créneau (et/ou par table).
-- [ ] Filtres par **table** et par **statut** (demandés par le cahier) ; ajouter si possible un filtre par client.
-- [ ] API correspondante (`GET /api/reservations?date=…&tableId=…&status=…`).
-- [ ] Tests : planning d'un jour donné, filtres table/statut.
+### 7. Planning journalier + filtres ✅
+- [x] API `GET /admin/planning?date=…&tableId=…&status=…` : journée par défaut (heure de Paris), jours passés consultables, réservations triées par créneau puis table, client et zone inclus (fetch-join).
+- [x] Filtres par **table** et par **statut** (combinables, exigés par le cahier) ; résumé du jour (confirmées/honorées/annulées/total) indépendant des filtres ; validation des paramètres (date, statut, table inconnue → 404).
+- [x] **Interface employé `/admin`** : page à trois onglets (Planning / Tables / Clients) en JS vanilla sans bundler — planning avec filtres et résumé, actions « Honorée », « Annuler », « Modifier » par réservation ; CRUD tables et clients avec boîtes de dialogue, recherche client instantanée, toasts d'erreur.
+- [x] Tests : accès protégé, tri, filtres table/statut/combinés, résumé indépendant, jour courant par défaut, jours passés, paramètres invalides, rendu de l'UI.
 
 ### 8. Recherche de disponibilité par nombre de personnes
 - [ ] L'API `GET /api/availability` accepte déjà `date` et `time` ; ajouter le paramètre `guests`
@@ -65,7 +65,8 @@ le cahier des charges.
 
 - [ ] **Contrôle des accès** : protéger toutes les routes de gestion — en place pour `/admin` (étape 1) ;
       à appliquer aux futures API de gestion quand elles seront créées.
-- [ ] **CSRF** : tokens sur les formulaires HTML d'administration (l'API JSON publique en est dispensée par conception).
+- [ ] **CSRF** : l'API JSON d'administration exige `Content-Type: application/json` (anti-CSRF par conception,
+      aucun formulaire HTML croisé) ; à garder à l'esprit si des formulaires HTML classiques sont ajoutés un jour.
 - [ ] **Validation des champs** partout (tables, clients, réservations, statut) avec messages d'erreur clairs.
 - [ ] **Mots de passe hachés** : aucun mot de passe en clair (à faire avec l'entité `User`, point 1).
 - [ ] Tests d'intégration pour chaque nouvelle fonctionnalité (auth, CRUD, statut, planning, filtres).

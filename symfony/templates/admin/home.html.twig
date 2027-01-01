@@ -6,11 +6,15 @@
     <link rel="stylesheet" href="{{ asset('security/admin.css') }}">
 {% endblock %}
 
-{# Aucun JavaScript : la scène 3D n'est utile que sur la page de réservation. #}
-{% block javascripts %}{% endblock %}
+{% block javascripts %}
+    <script type="module" src="{{ asset('admin/admin.js') }}"></script>
+{% endblock %}
 
 {% block body %}
-<main class="admin">
+<main id="admin" class="admin"
+      data-today="{{ today }}"
+      data-slots="{{ slots|json_encode }}"
+      data-statuses="{{ statuses|json_encode }}">
     <header class="admin-top">
         <div class="admin-brand"><b>La Table d’Or</b><small>Espace employé</small></div>
         <div class="admin-session">
@@ -19,16 +23,60 @@
         </div>
     </header>
 
-    <section class="admin-card">
-        <h1>Bienvenue, {{ identifiant }}</h1>
-        <p>Vous gérez les réservations de La Table d’Or. Les modules arrivent :</p>
-        <ul class="admin-modules">
-            <li><strong>Tables</strong> — création, modification, suppression</li>
-            <li><strong>Clients</strong> — fiches et contacts</li>
-            <li><strong>Réservations</strong> — modification, annulation, statut (confirmée, honorée, annulée)</li>
-            <li><strong>Planning</strong> — journée en cours, filtres par table et par statut</li>
-        </ul>
-        <p class="admin-note">La réservation 3D reste ouverte aux clients sur <a href="{{ path('reservation_index') }}">la page d’accueil</a>.</p>
+    <nav class="admin-tabs" data-ref="tabs" aria-label="Modules de gestion">
+        <button type="button" data-tab="planning" class="active">Planning</button>
+        <button type="button" data-tab="tables">Tables</button>
+        <button type="button" data-tab="clients">Clients</button>
+    </nav>
+
+    <section data-panel="planning">
+        <div class="admin-filters">
+            <label>Date<input type="date" data-ref="pDate"></label>
+            <label>Table<select data-ref="pTable"></select></label>
+            <label>Statut<select data-ref="pStatus"></select></label>
+        </div>
+        <p class="admin-day" data-ref="pDay"></p>
+        <div class="admin-summary" data-ref="pSummary"></div>
+        <div class="admin-rows" data-ref="pRows"></div>
     </section>
+
+    <section data-panel="tables" hidden>
+        <form class="admin-create" data-ref="tForm">
+            <input name="id" type="number" min="1" max="999" placeholder="N° de table" required>
+            <input name="seats" type="number" min="1" max="30" placeholder="Places" required>
+            <select name="shape" aria-label="Forme">
+                <option value="round">Ronde</option>
+                <option value="square">Carrée</option>
+                <option value="rect">Rectangulaire</option>
+            </select>
+            <input name="zone" type="text" maxlength="40" placeholder="Zone (facultatif)">
+            <button type="submit" class="btn btn--gold">Ajouter</button>
+        </form>
+        <div class="admin-rows" data-ref="tRows"></div>
+    </section>
+
+    <section data-panel="clients" hidden>
+        <form class="admin-create" data-ref="cForm">
+            <input name="nom" type="text" maxlength="80" placeholder="Nom complet" required>
+            <input name="telephone" type="tel" maxlength="20" placeholder="Téléphone">
+            <input name="email" type="email" maxlength="120" placeholder="E-mail">
+            <button type="submit" class="btn btn--gold">Ajouter</button>
+        </form>
+        <div class="admin-filters">
+            <label>Recherche<input type="search" data-ref="cSearch" placeholder="Nom, téléphone, e-mail…"></label>
+        </div>
+        <div class="admin-rows" data-ref="cRows"></div>
+    </section>
+
+    <dialog class="admin-dialog" data-ref="dlg">
+        <h3 data-ref="dlgTitle"></h3>
+        <div class="admin-dialog-body" data-ref="dlgBody"></div>
+        <div class="admin-dialog-actions">
+            <button type="button" class="btn" data-ref="dlgCancel">Annuler</button>
+            <button type="button" class="btn btn--gold" data-ref="dlgSave">Enregistrer</button>
+        </div>
+    </dialog>
+
+    <div class="admin-toast" data-ref="toast" role="alert" hidden></div>
 </main>
 {% endblock %}
