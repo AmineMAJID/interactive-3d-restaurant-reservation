@@ -24,7 +24,7 @@ final class ListReservationsCommand extends Command
             ->findBy([], ['reservationDate' => 'ASC', 'startMinutes' => 'ASC']);
 
         (new SymfonyStyle($input, $output))->table(
-            ['Référence', 'Date', 'Heure', 'Table', 'Pers.', 'Nom', 'Téléphone', 'E-mail', 'Note'],
+            ['Référence', 'Statut', 'Date', 'Heure', 'Table', 'Pers.', 'Nom', 'Téléphone', 'E-mail', 'Note'],
             array_map(static fn (Reservation $r) => $r->toRow(), $reservations),
         );
 

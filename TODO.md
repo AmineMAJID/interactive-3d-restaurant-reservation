@@ -21,14 +21,12 @@ le cahier des charges.
 - [x] Modifier `ReservationService` : réutilise la fiche client existante (e-mail insensible à la casse, sinon téléphone) ou crée le client à la volée depuis le formulaire.
 - [x] Tests : réservation liée à un client, fiche réutilisée sans doublon, nouvelle fiche si contact inédit.
 
-### 3. Statut de la réservation (confirmée / honorée / annulée)
-- [ ] Ajouter le champ `statut` à `Reservation` (enum ou constantes : `CONFIRMED`, `HONORED`, `CANCELLED`),
-      valeur par défaut `confirmée`, migration.
-- [ ] **Règle métier** : une réservation `annulée` ne bloque plus la table — exclure les annulées
-      de `takenTableIds()` (Symfony) et de la requête de conflit (Next.js).
-- [ ] Définir les transitions autorisées (ex. confirmée → honorée ou annulée ; pas de retour depuis annulée).
-- [ ] API + interface pour changer le statut (boutons « Marquer honorée », « Annuler »).
-- [ ] Tests : annulation libère la table, statut honoré enregistré, transition invalide rejetée.
+### 3. Statut de la réservation (confirmée / honorée / annulée) ✅
+- [x] Ajouter le champ `statut` à `Reservation` : enum PHP `ReservationStatus` (`confirmee` par défaut, `honoree`, `annulee`) + migration 00006.
+- [x] **Règle métier** : une réservation `annulée` ne bloque plus la table — exclue de `takenTableIds()` (Symfony) et des requêtes de conflit de l'aperçu Next.js (colonne `status` ajoutée au schéma Drizzle).
+- [x] Transitions autorisées : confirmée → honorée ou annulée ; honorée et annulée sont définitives.
+- [x] API pour changer le statut : `PATCH /admin/reservations/{référence}/status` (employé connecté via `^/admin` ; boutons UI « Marquer honorée » / « Annuler » à venir avec les modules étapes 6-7). Colonne Statut dans `app:reservations`.
+- [x] Tests : annulation libère la table, honorée bloque toujours, transitions invalides rejetées, accès employé requis.
 
 ### 4. CRUD des tables (numéro + capacité)
 - [ ] Endpoints/pages d'administration : lister, créer, modifier, supprimer une table.

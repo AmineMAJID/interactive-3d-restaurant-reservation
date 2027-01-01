@@ -13,6 +13,9 @@ export const reservations = pgTable(
     phone: varchar("phone", { length: 20 }).notNull(),
     email: varchar("email", { length: 120 }).notNull(),
     notes: text("notes"),
+    // Statut : confirmee (par défaut), honoree, annulee — comme l'entité Symfony.
+    // Une réservation annulée ne bloque plus la table.
+    status: varchar("status", { length: 12 }).notNull().default("confirmee"),
     createdAt: timestamp("created_at").notNull().defaultNow(),
   },
   (t) => [index("reservation_slot_idx").on(t.reservationDate, t.tableId)],

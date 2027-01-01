@@ -38,6 +38,9 @@ class Reservation
         #[ORM\Column(type: Types::TEXT, nullable: true)]
         private ?string $notes,
         \DateTimeImmutable $createdAt,
+        // Dernier paramètre : les réservations naissent « confirmée ».
+        #[ORM\Column(length: 12, enumType: ReservationStatus::class)]
+        private ReservationStatus $status = ReservationStatus::Confirmee,
     ) {
         $this->createdAt = $createdAt;
         $this->reference = strtoupper(bin2hex(random_bytes(4)));
@@ -58,11 +61,22 @@ class Reservation
         return $this->table;
     }
 
+    public function getStatus(): ReservationStatus
+    {
+        return $this->status;
+    }
+
+    public function setStatus(ReservationStatus $status): void
+    {
+        $this->status = $status;
+    }
+
     /** @return list<string|int> ligne pour la commande app:reservations */
     public function toRow(): array
     {
         return [
             $this->reference,
+            $this->status->label(),
             $this->reservationDate->format('d/m/Y'),
             sprintf('%02d:%02d', intdiv($this->startMinutes, 60), $this->startMinutes % 60),
             $this->table->getId(),

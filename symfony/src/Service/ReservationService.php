@@ -5,6 +5,7 @@ namespace App\Service;
 use App\Dto\ReservationRequest;
 use App\Entity\Client;
 use App\Entity\Reservation;
+use App\Entity\ReservationStatus;
 use App\Entity\RestaurantTable;
 use App\Repository\ClientRepository;
 use Doctrine\DBAL\LockMode;
@@ -96,9 +97,12 @@ final class ReservationService
 
         $ids = $this->em->createQuery(
             'SELECT IDENTITY(r.table) FROM App\Entity\Reservation r
-             WHERE r.reservationDate = :date AND r.startMinutes > :min AND r.startMinutes < :max'
+             WHERE r.reservationDate = :date AND r.status <> :cancelled
+               AND r.startMinutes > :min AND r.startMinutes < :max'
         )
             ->setParameter('date', new \DateTimeImmutable($date), 'date_immutable')
+            // Cahier des charges : une réservation annulée ne bloque plus la table.
+            ->setParameter('cancelled', ReservationStatus::Annulee->value)
             ->setParameter('min', $start - self::DURATION_MINUTES)
             ->setParameter('max', $start + self::DURATION_MINUTES)
             ->getSingleColumnResult();

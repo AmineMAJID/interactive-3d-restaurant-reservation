@@ -47,6 +47,13 @@ php bin/phpunit                                 # tests
   si le contact correspond à une fiche existante, elle est réutilisée ; sinon la
   fiche est créée à la volée lors de la réservation.
 
+- Statut d'une réservation : confirmée (par défaut) → honorée ou annulée. Une
+  réservation annulée ne bloque plus la table (le créneau redevient libre) ;
+  « honorée » et « annulée » sont définitives.
+- Changement de statut (employé connecté) : `PATCH /admin/reservations/{référence}/status`
+  avec `{"status": "honoree"}` ou `{"status": "annulee"}`. La colonne Statut
+  apparaît aussi dans `php bin/console app:reservations`.
+
 Le plan de salle est lu depuis la table `restaurant_table` : on peut y modifier la position
 (`x`, `z`), le nombre de places (2, 4, 6 ou 8) et la forme (`round`, `square` = 4 places,
 `rect` = 6 ou 8 places). Les créneaux sont à modifier dans `ReservationService::SLOTS`

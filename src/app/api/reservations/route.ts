@@ -1,5 +1,5 @@
 import { randomBytes } from "node:crypto";
-import { and, eq, gt, lt, sql } from "drizzle-orm";
+import { and, eq, gt, lt, ne, sql } from "drizzle-orm";
 import { db } from "@/db";
 import { reservations } from "@/db/schema";
 import { DURATION_MINUTES, slotErrors, tables, toMinutes } from "@/lib/booking";
@@ -51,6 +51,8 @@ export async function POST(request: Request) {
         and(
           eq(reservations.tableId, table.id),
           eq(reservations.reservationDate, date),
+          // Une réservation annulée ne bloque plus la table.
+          ne(reservations.status, "annulee"),
           gt(reservations.startMinutes, start - DURATION_MINUTES),
           lt(reservations.startMinutes, start + DURATION_MINUTES),
         ),

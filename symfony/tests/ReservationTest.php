@@ -83,7 +83,7 @@ final class ReservationTest extends WebTestCase
             ->getRepository(Reservation::class)->findAll();
         self::assertCount(1, $reservations);
         self::assertSame($client->getId(), $reservations[0]->getClient()->getId());
-        self::assertSame('Camille Martin', $reservations[0]->toRow()[5]);
+        self::assertSame('Camille Martin', $reservations[0]->toRow()[6]);
 
         // Même contact (casse différente) : la fiche est réutilisée, pas dupliquée.
         $this->book(['time' => '12:00', 'name' => 'camille martin', 'email' => 'Camille@Example.com']);
