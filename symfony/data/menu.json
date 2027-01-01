@@ -1,42 +1,277 @@
 {
     "categories": [
-        { "id": "entrees", "label": "Entrées", "tagline": "Pour commencer en douceur" },
-        { "id": "plats", "label": "Plats", "tagline": "Le cœur du repas" },
-        { "id": "desserts", "label": "Desserts", "tagline": "La touche sucrée finale" },
-        { "id": "boissons", "label": "Boissons", "tagline": "Vins et breuvages maison" },
-        { "id": "menus", "label": "Menus & Formules", "tagline": "L’expérience complète" }
+        {
+            "id": "entrees",
+            "label": "Entrées",
+            "tagline": "Pour commencer en douceur"
+        },
+        {
+            "id": "plats",
+            "label": "Plats",
+            "tagline": "Le cœur du repas"
+        },
+        {
+            "id": "desserts",
+            "label": "Desserts",
+            "tagline": "La touche sucrée finale"
+        },
+        {
+            "id": "boissons",
+            "label": "Boissons",
+            "tagline": "Vins et breuvages maison"
+        },
+        {
+            "id": "menus",
+            "label": "Menus & Formules",
+            "tagline": "L’expérience complète"
+        }
     ],
     "items": [
-        { "name": "Velouté de potimarron", "description": "Velouté onctueux, huile de noisette torréfiée et éclats de châtaigne.", "price": 11, "category": "entrees", "tags": ["vegetarien", "sans_gluten"] },
-        { "name": "Tartare de dorade", "description": "Dorade à l’huile d’olive, avocat, citron vert et fines herbes.", "price": 16, "category": "entrees", "tags": ["sans_gluten", "nouveau"] },
-        { "name": "Escargots de Bourgogne", "description": "Six escargots, beurre persillé à l’ail, servis tièdes.", "price": 14, "category": "entrees", "tags": [] },
-        { "name": "Foie gras mi-cuit", "description": "Foie gras de canard, chutney de figues et brioche maison.", "price": 18, "category": "entrees", "tags": [], "signature": true },
-        { "name": "Chèvre chaud du moment", "description": "Toast de chèvre, noix torréfiées, miel du jardin et roquette.", "price": 12, "category": "entrees", "tags": ["vegetarien"] },
-        { "name": "Boulettes à la harissa", "description": "Boulettes de bœuf, sauce harissa maison et semoule fine.", "price": 13, "category": "entrees", "tags": ["epice"] },
-
-        { "name": "Filet de bœuf bordelais", "description": "Filet de bœuf grillé, sauce bordelaise, pommes fondantes.", "price": 32, "category": "plats", "tags": ["sans_gluten"], "signature": true },
-        { "name": "Risotto aux champignons", "description": "Risotto crémeux, cèpes et parmesan affiné 24 mois.", "price": 22, "category": "plats", "tags": ["vegetarien", "sans_gluten"] },
-        { "name": "Dos de cabillaud rôti", "description": "Cabillaud de ligne, beurre blanc moussant et poireaux fondants.", "price": 26, "category": "plats", "tags": ["sans_gluten"] },
-        { "name": "Magret de canard", "description": "Magret rosé, sauce au poivre vert, gaufrettes de pommes de terre.", "price": 28, "category": "plats", "tags": ["sans_gluten"] },
-        { "name": "Côte d’agneau aux herbes", "description": "Côte d’agneau panée d’herbes fraîches, jus corsé.", "price": 30, "category": "plats", "tags": [] },
-        { "name": "Tagliatelles aux fruits de mer", "description": "Tagliatelles fraîches, gambas, palourdes et bisque légère.", "price": 27, "category": "plats", "tags": ["nouveau"] },
-        { "name": "Curry de légumes", "description": "Légumes de saison, lait de coco et riz basmati parfumé.", "price": 20, "category": "plats", "tags": ["vegetarien", "sans_gluten", "epice"] },
-
-        { "name": "Crème brûlée", "description": "Vanille de Madagascar, sucre caramélisé à la minute.", "price": 9, "category": "desserts", "tags": ["sans_gluten"], "signature": true },
-        { "name": "Fondant au chocolat", "description": "Chocolat noir 70 %, cœur coulant, glace vanille.", "price": 10, "category": "desserts", "tags": ["vegetarien"] },
-        { "name": "Tarte fine aux pommes", "description": "Pâte feuilletée croustillante, caramel au beurre salé.", "price": 9, "category": "desserts", "tags": ["vegetarien"] },
-        { "name": "Assiette de fromages", "description": "Sélection de fromages affinés, confiture de cerises noires.", "price": 12, "category": "desserts", "tags": ["vegetarien"] },
-        { "name": "Sorbet du moment", "description": "Sorbet artisanal aux fruits de saison.", "price": 7, "category": "desserts", "tags": ["vegetarien", "sans_gluten", "nouveau"] },
-
-        { "name": "Côtes-du-Rhône", "description": "Verre — notes de fruits rouges et d’épices douces.", "price": 7, "category": "boissons", "tags": ["sans_gluten"] },
-        { "name": "Sancerre", "description": "Bouteille — sauvignon blanc vif et minéral.", "price": 42, "category": "boissons", "tags": ["sans_gluten"] },
-        { "name": "Cocktail « Table d’Or »", "description": "Mélange sans alcool : mangue, citron vert et verveine fraîche.", "price": 8, "category": "boissons", "tags": ["vegetarien", "sans_gluten", "nouveau"] },
-        { "name": "Limonade maison à la menthe", "description": "Citrons pressés, menthe fraîche, eau pétillante.", "price": 5, "category": "boissons", "tags": ["vegetarien", "sans_gluten"] },
-        { "name": "Thé à la menthe", "description": "Thé vert, menthe fraîche, servi à la marocaine.", "price": 4, "category": "boissons", "tags": ["vegetarien", "sans_gluten"] },
-        { "name": "Café expresso", "description": "Torréfaction artisanale.", "price": 2.5, "category": "boissons", "tags": [] },
-
-        { "name": "Formule Déjeuner", "description": "Entrée + plat ou plat + dessert, du lundi au vendredi.", "price": 29, "category": "menus", "tags": [] },
-        { "name": "Menu Découverte", "description": "Entrée + plat + dessert parmi les suggestions du chef.", "price": 45, "category": "menus", "tags": [] },
-        { "name": "Menu « Signature »", "description": "Cinq services autour de nos plats emblématiques, accord mets-vins en option.", "price": 75, "category": "menus", "tags": ["nouveau"], "signature": true }
+        {
+            "name": "Velouté de potimarron",
+            "description": "Velouté onctueux, huile de noisette torréfiée et éclats de châtaigne.",
+            "price": 110,
+            "category": "entrees",
+            "tags": [
+                "vegetarien",
+                "sans_gluten"
+            ]
+        },
+        {
+            "name": "Tartare de dorade",
+            "description": "Dorade à l’huile d’olive, avocat, citron vert et fines herbes.",
+            "price": 160,
+            "category": "entrees",
+            "tags": [
+                "sans_gluten",
+                "nouveau"
+            ]
+        },
+        {
+            "name": "Escargots de Bourgogne",
+            "description": "Six escargots, beurre persillé à l’ail, servis tièdes.",
+            "price": 140,
+            "category": "entrees",
+            "tags": []
+        },
+        {
+            "name": "Foie gras mi-cuit",
+            "description": "Foie gras de canard, chutney de figues et brioche maison.",
+            "price": 180,
+            "category": "entrees",
+            "tags": [],
+            "signature": true
+        },
+        {
+            "name": "Chèvre chaud du moment",
+            "description": "Toast de chèvre, noix torréfiées, miel du jardin et roquette.",
+            "price": 120,
+            "category": "entrees",
+            "tags": [
+                "vegetarien"
+            ]
+        },
+        {
+            "name": "Boulettes à la harissa",
+            "description": "Boulettes de bœuf, sauce harissa maison et semoule fine.",
+            "price": 130,
+            "category": "entrees",
+            "tags": [
+                "epice"
+            ]
+        },
+        {
+            "name": "Filet de bœuf bordelais",
+            "description": "Filet de bœuf grillé, sauce bordelaise, pommes fondantes.",
+            "price": 320,
+            "category": "plats",
+            "tags": [
+                "sans_gluten"
+            ],
+            "signature": true
+        },
+        {
+            "name": "Risotto aux champignons",
+            "description": "Risotto crémeux, cèpes et parmesan affiné 24 mois.",
+            "price": 220,
+            "category": "plats",
+            "tags": [
+                "vegetarien",
+                "sans_gluten"
+            ]
+        },
+        {
+            "name": "Dos de cabillaud rôti",
+            "description": "Cabillaud de ligne, beurre blanc moussant et poireaux fondants.",
+            "price": 260,
+            "category": "plats",
+            "tags": [
+                "sans_gluten"
+            ]
+        },
+        {
+            "name": "Magret de canard",
+            "description": "Magret rosé, sauce au poivre vert, gaufrettes de pommes de terre.",
+            "price": 280,
+            "category": "plats",
+            "tags": [
+                "sans_gluten"
+            ]
+        },
+        {
+            "name": "Côte d’agneau aux herbes",
+            "description": "Côte d’agneau panée d’herbes fraîches, jus corsé.",
+            "price": 300,
+            "category": "plats",
+            "tags": []
+        },
+        {
+            "name": "Tagliatelles aux fruits de mer",
+            "description": "Tagliatelles fraîches, gambas, palourdes et bisque légère.",
+            "price": 270,
+            "category": "plats",
+            "tags": [
+                "nouveau"
+            ]
+        },
+        {
+            "name": "Curry de légumes",
+            "description": "Légumes de saison, lait de coco et riz basmati parfumé.",
+            "price": 200,
+            "category": "plats",
+            "tags": [
+                "vegetarien",
+                "sans_gluten",
+                "epice"
+            ]
+        },
+        {
+            "name": "Crème brûlée",
+            "description": "Vanille de Madagascar, sucre caramélisé à la minute.",
+            "price": 90,
+            "category": "desserts",
+            "tags": [
+                "sans_gluten"
+            ],
+            "signature": true
+        },
+        {
+            "name": "Fondant au chocolat",
+            "description": "Chocolat noir 70 %, cœur coulant, glace vanille.",
+            "price": 100,
+            "category": "desserts",
+            "tags": [
+                "vegetarien"
+            ]
+        },
+        {
+            "name": "Tarte fine aux pommes",
+            "description": "Pâte feuilletée croustillante, caramel au beurre salé.",
+            "price": 90,
+            "category": "desserts",
+            "tags": [
+                "vegetarien"
+            ]
+        },
+        {
+            "name": "Assiette de fromages",
+            "description": "Sélection de fromages affinés, confiture de cerises noires.",
+            "price": 120,
+            "category": "desserts",
+            "tags": [
+                "vegetarien"
+            ]
+        },
+        {
+            "name": "Sorbet du moment",
+            "description": "Sorbet artisanal aux fruits de saison.",
+            "price": 70,
+            "category": "desserts",
+            "tags": [
+                "vegetarien",
+                "sans_gluten",
+                "nouveau"
+            ]
+        },
+        {
+            "name": "Côtes-du-Rhône",
+            "description": "Verre — notes de fruits rouges et d’épices douces.",
+            "price": 70,
+            "category": "boissons",
+            "tags": [
+                "sans_gluten"
+            ]
+        },
+        {
+            "name": "Sancerre",
+            "description": "Bouteille — sauvignon blanc vif et minéral.",
+            "price": 420,
+            "category": "boissons",
+            "tags": [
+                "sans_gluten"
+            ]
+        },
+        {
+            "name": "Cocktail « Table d’Or »",
+            "description": "Mélange sans alcool : mangue, citron vert et verveine fraîche.",
+            "price": 80,
+            "category": "boissons",
+            "tags": [
+                "vegetarien",
+                "sans_gluten",
+                "nouveau"
+            ]
+        },
+        {
+            "name": "Limonade maison à la menthe",
+            "description": "Citrons pressés, menthe fraîche, eau pétillante.",
+            "price": 50,
+            "category": "boissons",
+            "tags": [
+                "vegetarien",
+                "sans_gluten"
+            ]
+        },
+        {
+            "name": "Thé à la menthe",
+            "description": "Thé vert, menthe fraîche, servi à la marocaine.",
+            "price": 40,
+            "category": "boissons",
+            "tags": [
+                "vegetarien",
+                "sans_gluten"
+            ]
+        },
+        {
+            "name": "Café expresso",
+            "description": "Torréfaction artisanale.",
+            "price": 25.0,
+            "category": "boissons",
+            "tags": []
+        },
+        {
+            "name": "Formule Déjeuner",
+            "description": "Entrée + plat ou plat + dessert, du lundi au vendredi.",
+            "price": 290,
+            "category": "menus",
+            "tags": []
+        },
+        {
+            "name": "Menu Découverte",
+            "description": "Entrée + plat + dessert parmi les suggestions du chef.",
+            "price": 450,
+            "category": "menus",
+            "tags": []
+        },
+        {
+            "name": "Menu « Signature »",
+            "description": "Cinq services autour de nos plats emblématiques, accord mets-vins en option.",
+            "price": 750,
+            "category": "menus",
+            "tags": [
+                "nouveau"
+            ],
+            "signature": true
+        }
     ]
 }
