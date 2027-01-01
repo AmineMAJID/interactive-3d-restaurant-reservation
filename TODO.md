@@ -28,13 +28,12 @@ le cahier des charges.
 - [x] API pour changer le statut : `PATCH /admin/reservations/{référence}/status` (employé connecté via `^/admin` ; boutons UI « Marquer honorée » / « Annuler » à venir avec les modules étapes 6-7). Colonne Statut dans `app:reservations`.
 - [x] Tests : annulation libère la table, honorée bloque toujours, transitions invalides rejetées, accès employé requis.
 
-### 4. CRUD des tables (numéro + capacité)
-- [ ] Endpoints/pages d'administration : lister, créer, modifier, supprimer une table.
-- [ ] Validation : numéro unique, capacité ≥ 1 (et cohérente avec la forme si conservée).
-- [ ] Suppression **interdite si des réservations sont liées** (consigne « suppression si aucune donnée liée »).
-- [ ] Décider du sort des champs 3D (`shape`, `x`, `z`, `zone`) : les conserver dans le CRUD ou les
-      rendre optionnels — actuellement les tables sont uniquement insérées par migration depuis `data/tables.json`.
-- [ ] Tests : CRUD complet, suppression bloquée quand la table a des réservations.
+### 4. CRUD des tables (numéro + capacité) ✅
+- [x] Endpoints d'administration : lister (`GET /admin/tables` avec compteur de réservations), créer (`POST`), modifier partiellement (`PATCH`), supprimer (`DELETE`) — sous `/admin`, réservés aux employés.
+- [x] Validation : numéro unique (1-999, immuable), capacité 1-30, forme whitelist (`round`/`square`/`rect`), positions bornées, zone 1-40 caractères.
+- [x] Suppression **interdite si des réservations sont liées** — même annulées (clé étrangère), refus 409 avec compteur.
+- [x] Champs 3D (`shape`, `x`, `z`, `zone`) conservés : facultatifs à la création (valeurs par défaut), modifiables ensuite ; la scène 3D lit le plan depuis la base, donc le CRUD s'y reflète instantanément.
+- [x] Tests : accès protégé, CRUD complet, validations, doublon 409, suppression bloquée, API publique mise à jour.
 
 ### 5. CRUD des fiches clients
 - [ ] Endpoints/pages d'administration : lister, créer, modifier, supprimer un client (+ recherche par nom/contact).

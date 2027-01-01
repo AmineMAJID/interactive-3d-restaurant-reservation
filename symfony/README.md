@@ -76,6 +76,20 @@ php bin/console app:create-user accueil                # mot de passe demandé i
 php bin/console app:create-user accueil --password 'UnMotDePasseLong12'   # non interactif
 ```
 
+### Gérer les tables (employé connecté)
+
+| Endpoint | Rôle |
+| --- | --- |
+| `GET /admin/tables` | Liste (avec le nombre de réservations liées) |
+| `POST /admin/tables` | Création — `{"id": 21, "seats": 4}` (`shape`, `x`, `z`, `zone` facultatifs) |
+| `PATCH /admin/tables/21` | Modification de `seats`, `shape`, `x`, `z`, `zone` |
+| `DELETE /admin/tables/21` | Suppression — refusée si des réservations sont liées (même annulées) |
+
+Le numéro est immuable : c'est l'identité de la table, référencée par les
+réservations. Les champs 3D sont facultatifs à la création (valeurs par défaut)
+et ajustables ensuite ; la scène 3D lit le plan depuis la base, tout changement
+apparaît donc immédiatement côté client.
+
 ## Aperçu Next.js
 
 Le dossier `src/` à la racine du dépôt sert uniquement à la prévisualisation en ligne.
