@@ -30,18 +30,37 @@ final class ReservationService
     }
 
     /** @return list<array<string, mixed>> toutes les tables avec leur état sur le créneau */
-    public function availability(string $date, string $time): array
+    public function availability(string $date, string $time, ?int $guests = null): array
     {
         $errors = $this->slotErrors($date, $time);
+        if (null !== $guests && ($guests < 1 || $guests > 30)) {
+            $errors['guests'] = 'Nombre de personnes invalide (1 à 30).';
+        }
         if ($errors) {
             throw new BookingException(reset($errors), 422, $errors);
         }
 
         $taken = array_flip($this->takenTableIds($date, $time));
+        $tables = $this->em->getRepository(RestaurantTable::class)->findBy([], ['id' => 'ASC']);
 
+        if (null !== $guests) {
+            // Cahier des charges : « Rechercher les tables disponibles pour une
+            // date, un créneau et un nombre de personnes » — seules les tables
+            // libres de capacité suffisante sont renvoyées.
+            return array_values(array_map(
+                static fn (RestaurantTable $table) => $table->toArray() + ['reserved' => false],
+                array_filter(
+                    $tables,
+                    static fn (RestaurantTable $table) => $table->getSeats() >= $guests && !isset($taken[$table->getId()]),
+                ),
+            ));
+        }
+
+        // Sans guests : toutes les tables avec leur état (la vue 3D dessine
+        // toute la salle et distingue libre / réservée / trop petite).
         return array_map(
             static fn (RestaurantTable $table) => $table->toArray() + ['reserved' => isset($taken[$table->getId()])],
-            $this->em->getRepository(RestaurantTable::class)->findBy([], ['id' => 'ASC']),
+            $tables,
         );
     }
 

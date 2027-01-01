@@ -55,11 +55,10 @@ le cahier des charges.
 - [x] **Interface employé `/admin`** : page à trois onglets (Planning / Tables / Clients) en JS vanilla sans bundler — planning avec filtres et résumé, actions « Honorée », « Annuler », « Modifier » par réservation ; CRUD tables et clients avec boîtes de dialogue, recherche client instantanée, toasts d'erreur.
 - [x] Tests : accès protégé, tri, filtres table/statut/combinés, résumé indépendant, jour courant par défaut, jours passés, paramètres invalides, rendu de l'UI.
 
-### 8. Recherche de disponibilité par nombre de personnes
-- [ ] L'API `GET /api/availability` accepte déjà `date` et `time` ; ajouter le paramètre `guests`
-      et ne renvoyer que les tables libres **avec une capacité suffisante** (aujourd'hui le front
-      affiche « Trop petite » mais l'API renvoie toutes les tables).
-- [ ] Aligner l'aperçu Next.js (`src/app/api/availability/route.ts`) sur le même comportement.
+### 8. Recherche de disponibilité par nombre de personnes ✅
+- [x] `GET /api/availability` accepte le paramètre `guests` : renvoie alors uniquement les tables **libres avec une capacité suffisante** (recherche du cahier des charges). Sans `guests`, toutes les tables sont renvoyées avec leur état — la vue 3D garde son comportement (salle complète, marqueur « Trop petite »).
+- [x] Validation de `guests` (entier 1-30, 422 sinon) et exclusion des réservations annulées, cohérente avec la règle de l'étape 3.
+- [x] Aperçu Next.js (`src/app/api/availability/route.ts`) aligné sur le même comportement.
 
 ## P1 — Consignes communes et robustesse
 

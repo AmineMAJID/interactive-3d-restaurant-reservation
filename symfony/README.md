@@ -46,6 +46,11 @@ php bin/phpunit                                 # tests
 - Chaque réservation est rattachée à une fiche client (nom, téléphone, e-mail) :
   si le contact correspond à une fiche existante, elle est réutilisée ; sinon la
   fiche est créée à la volée lors de la réservation.
+- `GET /api/availability` accepte un paramètre facultatif `guests=…` : renvoie
+  alors **uniquement les tables libres de capacité suffisante** (recherche du
+  cahier des charges). Sans `guests`, toutes les tables sont renvoyées avec leur
+  état (`reserved`), ce qu'utilise la vue 3D pour distinguer libre / réservée /
+  trop petite.
 
 - Statut d'une réservation : confirmée (par défaut) → honorée ou annulée. Une
   réservation annulée ne bloque plus la table (le créneau redevient libre) ;

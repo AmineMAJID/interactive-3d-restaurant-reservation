@@ -28,9 +28,21 @@ final class ReservationController extends AbstractController
     public function availability(Request $request): JsonResponse
     {
         try {
+            // guests facultatif : « 12 », « abc » ou « » — parse manuel pour
+            // renvoyer du 422 plutôt qu'une exception d'InputBag.
+            $raw = $request->query->getString('guests');
+            $guests = null;
+            if ('' !== $raw) {
+                $guests = filter_var($raw, \FILTER_VALIDATE_INT);
+                if (false === $guests) {
+                    return $this->error('Vérifiez les informations saisies.', 422, ['guests' => 'Nombre de personnes invalide.']);
+                }
+            }
+
             return $this->json(['tables' => $this->reservations->availability(
                 $request->query->getString('date'),
                 $request->query->getString('time'),
+                $guests,
             )]);
         } catch (BookingException $e) {
             return $this->error($e->getMessage(), $e->status, $e->errors);
