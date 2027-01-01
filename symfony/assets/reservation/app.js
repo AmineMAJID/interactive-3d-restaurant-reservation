@@ -25,6 +25,7 @@ const TEMPLATE = `
   <div class="rv-actions">
     <button type="button" class="rv-ghost" data-ref="listButton" aria-expanded="false">Liste des tables</button>
     <button type="button" class="rv-ghost" data-ref="homeButton">Vue d’ensemble</button>
+    <button type="button" class="rv-ghost" data-theme-toggle aria-label="Changer de thème"><span class="when-dark">☀️</span><span class="when-light">🌙</span></button>
   </div>
 </div>
 

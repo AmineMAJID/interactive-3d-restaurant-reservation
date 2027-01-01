@@ -52,6 +52,7 @@ final class PlanningTest extends WebTestCase
         self::assertResponseIsSuccessful();
         self::assertSelectorExists('#admin[data-slots]');
         self::assertSelectorTextContains('[data-tab="planning"]', 'Planning');
+        self::assertSelectorExists('.admin-session [data-theme-toggle]');
     }
 
     public function testDailyPlanningSortedWithClients(): void

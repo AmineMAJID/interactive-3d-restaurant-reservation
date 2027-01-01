@@ -104,6 +104,11 @@ respecter le cahier des charges.
       image, étiquettes, « Signature »), suppression avec confirmation, vignettes
       dans la liste — la page publique `/carte` reflète les changements
       immédiatement. Tests : `tests/MenuAdminTest.php`.
+- [x] **Thème clair / sombre** : le style sombre d'origine est conservé et un
+      style clair ivoire/crème est ajouté ; bouton ☀️/🌙 sur toutes les pages
+      (accueil, carte, admin, login, vue 3D), choix persisté en `localStorage`,
+      appliqué avant le premier rendu (`assets/theme/theme.css` + `theme.js`).
+      Tests : présence du sélecteur (CarteTest, PlanningTest).
 
 ## Ordre d'implémentation suggéré
 

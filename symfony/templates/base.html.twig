@@ -5,10 +5,16 @@
         <meta name="viewport" content="width=device-width, initial-scale=1">
         <title>{% block title %}La Table d’Or{% endblock %}</title>
         <link rel="icon" href="data:image/svg+xml,<svg xmlns=%22http://www.w3.org/2000/svg%22 viewBox=%220 0 128 128%22><text y=%221.2em%22 font-size=%2296%22>🍽️</text></svg>">
+        {# Thème posé avant le premier rendu : évite tout flash du mauvais style. #}
+        <script>try { document.documentElement.dataset.theme = localStorage.getItem('theme') === 'light' ? 'light' : 'dark'; } catch (e) { document.documentElement.dataset.theme = 'dark'; }</script>
+        <link rel="stylesheet" href="{{ asset('theme/theme.css') }}">
         {% block stylesheets %}{% endblock %}
         {% block javascripts %}{% block importmap %}{{ importmap('app') }}{% endblock %}{% endblock %}
     </head>
     <body>
         {% block body %}{% endblock %}
+        {# Sélecteur de thème, présent sur toutes les pages (les pages qui
+           redéfinissent le bloc javascripts l'ont aussi). #}
+        <script type="module" src="{{ asset('theme/theme.js') }}"></script>
     </body>
 </html>

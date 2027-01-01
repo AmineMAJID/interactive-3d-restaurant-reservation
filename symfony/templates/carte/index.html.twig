@@ -27,6 +27,9 @@
         </div>
         <nav class="carte-nav" aria-label="Navigation">
             <a class="carte-back" href="{{ path('reservation_index') }}">← Accueil</a>
+            <button type="button" class="theme-toggle" data-theme-toggle aria-label="Changer de thème">
+                <span class="when-dark">☀️</span><span class="when-light">🌙</span>
+            </button>
             <a class="carte-reserve" href="{{ reserve_url }}">Réserver une table</a>
         </nav>
     </header>

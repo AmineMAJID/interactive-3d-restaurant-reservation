@@ -95,6 +95,24 @@ migration depuis `data/menu.json`, comme le plan de salle depuis
 `data/tables.json`. Sans JavaScript, toutes les catégories restent affichées
 et les liens de réservation fonctionnent.
 
+### Thème clair / sombre
+
+Deux styles complets, au choix sur **toutes les pages** (bouton ☀️/🌙) :
+
+- **Sombre** (par défaut) : le style d'origine, ambiance bougie et or ;
+- **Clair** : palette ivoire/crème, encre brune et or antique — surfaces
+  blanches douces, ombres chaudes, adapté à la lecture en plein jour.
+
+Le choix est **persisté** dans le navigateur (`localStorage`) et appliqué
+avant le premier rendu (aucun flash du mauvais style). Implémentation :
+`assets/theme/theme.css` (variables et surcharges sous
+`html[data-theme='light']`, le style sombre n'est jamais altéré) +
+`assets/theme/theme.js` (bascule) + script inline dans `base.html.twig`.
+Le bouton est présent sur l'accueil, la carte, l'espace employé, la
+connexion et la barre d'actions de la vue 3D — la scène 3D elle-même
+conserve son ambiance de salle éclairée à la bougie, seul l'habillage
+s'adapte.
+
 ## Espace employé (authentification)
 
 L'acteur du cahier des charges est l'employé d'accueil : il se connecte pour gérer

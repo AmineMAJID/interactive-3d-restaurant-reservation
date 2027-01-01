@@ -52,6 +52,7 @@ final class CarteTest extends WebTestCase
         self::assertSelectorTextContains('[data-welcome]', 'Bienvenue dans notre restaurant');
         self::assertSelectorExists('[data-welcome] [data-welcome-reserve]');
         self::assertSelectorExists('[data-welcome] a[href="/carte"]');
+        self::assertSelectorExists('[data-welcome] [data-theme-toggle]');
 
         // La scène 3D reste vide au chargement : elle monte uniquement au clic.
         self::assertSelectorNotExists('#reservation .rv-panel');
@@ -61,6 +62,9 @@ final class CarteTest extends WebTestCase
     {
         $crawler = $this->client->request('GET', '/carte');
         self::assertResponseIsSuccessful();
+
+        // Sélecteur de thème clair/sombre disponible sur la page.
+        self::assertSelectorExists('.carte-top [data-theme-toggle]');
 
         // Onglets par catégorie : « éviter de scroller pendant 2 minutes ».
         self::assertCount(5, $crawler->filter('[role="tab"]'));
