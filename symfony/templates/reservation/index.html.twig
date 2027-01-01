@@ -2,7 +2,38 @@
 
 {% block title %}La Table d’Or — Réservez votre table en 3D{% endblock %}
 
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('welcome/welcome.css') }}">
+{% endblock %}
+
 {% block body %}
     <main id="reservation" class="rv" data-api-base="{{ app.request.baseUrl }}/api"></main>
-    <noscript>Activez JavaScript pour réserver en ligne.</noscript>
+
+    <div class="welcome" data-welcome>
+        <div class="welcome-bg" aria-hidden="true">
+            <span class="welcome-orb welcome-orb--1"></span>
+            <span class="welcome-orb welcome-orb--2"></span>
+            <span class="welcome-orb welcome-orb--3"></span>
+            {% for i in 1..8 %}<i class="welcome-spark welcome-spark--{{ i }}"></i>{% endfor %}
+        </div>
+
+        <div class="welcome-content">
+            <p class="welcome-eyebrow">La Table d’Or</p>
+            <h1 class="welcome-title" aria-label="Bienvenue dans notre restaurant">
+                <span aria-hidden="true">
+                    <span class="w">Bienvenue</span>
+                    <span class="w">dans</span>
+                    <span class="w">notre</span>
+                    <span class="w">restaurant</span>
+                </span>
+            </h1>
+            <span class="welcome-divider" aria-hidden="true"></span>
+            <p class="welcome-sub">Cuisine raffinée, ambiance chaleureuse — choisissez votre table en 3D ou découvrez notre carte.</p>
+            <div class="welcome-actions">
+                <button type="button" class="welcome-btn welcome-btn--primary" data-welcome-reserve>Réserver une table</button>
+                <a class="welcome-btn welcome-btn--ghost" href="{{ path('app_carte') }}">Voir la carte</a>
+            </div>
+            <noscript><p class="welcome-noscript">Activez JavaScript pour réserver en ligne.</p></noscript>
+        </div>
+    </div>
 {% endblock %}

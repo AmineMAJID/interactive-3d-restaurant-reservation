@@ -1,0 +1,100 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}La Carte — La Table d’Or{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('carte/carte.css') }}">
+{% endblock %}
+
+{% block javascripts %}
+    <script type="module" src="{{ asset('carte/carte.js') }}"></script>
+{% endblock %}
+
+{% set badges = {
+    'vegetarien': { 'label': 'Végétarien', 'class': 'veg' },
+    'sans_gluten': { 'label': 'Sans gluten', 'class': 'gf' },
+    'epice': { 'label': 'Épicé', 'class': 'spicy' },
+    'nouveau': { 'label': 'Nouveau', 'class': 'new' },
+} %}
+{% set reserve_url = path('reservation_index') ~ '#reserver' %}
+
+{% block body %}
+<div class="carte">
+    <header class="carte-top">
+        <div class="carte-brand">
+            <b>La Table d’Or</b>
+            <small>La Carte</small>
+        </div>
+        <nav class="carte-nav" aria-label="Navigation">
+            <a class="carte-back" href="{{ path('reservation_index') }}">← Accueil</a>
+            <a class="carte-reserve" href="{{ reserve_url }}">Réserver une table</a>
+        </nav>
+    </header>
+
+    <section class="carte-hero">
+        <h1>La Carte</h1>
+        <p>Une cuisine de saison, entre tradition française et saveurs méditerranéennes.</p>
+    </section>
+
+    <div class="carte-tabs" role="tablist" aria-label="Catégories de la carte">
+        {% for category in categories %}
+            <button type="button" role="tab" id="tab-{{ category.id }}"
+                    aria-controls="section-{{ category.id }}" aria-selected="{{ loop.first ? 'true' : 'false' }}"
+                    tabindex="{{ loop.first ? '0' : '-1' }}">{{ category.label }}</button>
+        {% endfor %}
+    </div>
+
+    <div class="carte-filters" aria-label="Filtres rapides">
+        <span class="carte-filters-label">Filtres :</span>
+        {% for key, badge in badges %}
+            <button type="button" data-filter="{{ key }}" aria-pressed="false">{{ badge.label }}</button>
+        {% endfor %}
+    </div>
+
+    {% for category in categories %}
+        <section class="carte-section" role="tabpanel" id="section-{{ category.id }}"
+                 aria-labelledby="tab-{{ category.id }}"{{ loop.first ? '' : ' hidden' }}>
+            <h2>{{ category.label }} <small>{{ category.tagline }}</small></h2>
+
+            {% if category.items is empty %}
+                <p class="carte-empty">Cette catégorie sera bientôt dévoilée par le chef.</p>
+            {% endif %}
+
+            <div class="carte-grid">
+                {% for item in category.items %}
+                    <article class="dish" data-tags="{{ item.tags|join(' ') }}">
+                        <div class="dish-head">
+                            <h3>{{ item.name }}</h3>
+                            <span class="dish-leader" aria-hidden="true"></span>
+                            <strong class="dish-price">{{ item.price|number_format(2, ',', ' ') }}&nbsp;€</strong>
+                        </div>
+                        <p class="dish-desc">{{ item.description }}</p>
+                        {% if item.tags is not empty or item.signature is defined and item.signature %}
+                            <ul class="dish-badges">
+                                {% if item.signature is defined and item.signature %}
+                                    <li class="badge badge--signature">★ Signature</li>
+                                {% endif %}
+                                {% for tag in item.tags %}
+                                    <li class="badge badge--{{ badges[tag].class }}">{{ badges[tag].label }}</li>
+                                {% endfor %}
+                            </ul>
+                        {% endif %}
+                    </article>
+                {% endfor %}
+            </div>
+
+            <p class="carte-empty" data-empty hidden>Aucun plat ne correspond à ces filtres dans cette catégorie.</p>
+        </section>
+    {% endfor %}
+
+    <section class="carte-cta">
+        <h2>La carte vous a ouvert l’appétit&nbsp;?</h2>
+        <p>Choisissez votre table en 3D et réservez en quelques clics.</p>
+        <a class="carte-primary" href="{{ reserve_url }}">Réserver une table</a>
+    </section>
+
+    <footer class="carte-footer">
+        <p>Service : 12h00–14h00 · 19h00–21h30 — réservation en ligne jusqu’à 60 jours à l’avance.</p>
+    </footer>
+</div>
+{% endblock %}

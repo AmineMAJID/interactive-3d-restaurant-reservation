@@ -81,6 +81,19 @@ respecter le cahier des charges.
 - [ ] Export du planning (CSV/PDF) pour l'accueil.
 - [ ] Historique des modifications d'une réservation (`updatedAt`, journal d'audit).
 
+## Hors cahier des charges (demandes utilisateur)
+
+- [x] **Écran d'accueil animé** avant la scène 3D : « Bienvenue dans notre restaurant »
+      (orbes dorés, étincelles, apparition décalée, `prefers-reduced-motion` respecté),
+      bouton **Réserver une table** (la 3D se charge à la demande au clic) et bouton
+      **Voir la carte**.
+- [x] **Page Carte `/carte`** : onglets par catégorie (Entrées, Plats, Desserts,
+      Boissons, Menus & Formules) avec navigation clavier ; filtres rapides cumulables
+      (Végétarien, Sans gluten, Épicé, Nouveau) avec état vide explicite ; bouton
+      « Réserver une table » toujours accessible (en-tête collant + bas de page,
+      lien `/#reserver` qui saute l'accueil) ; contenu éditable dans `data/menu.json` ;
+      amélioration progressive sans JavaScript. Tests : `tests/CarteTest.php`.
+
 ## Ordre d'implémentation suggéré
 
 1. Entité `User` + sécurité + connexion/déconnexion (point 1) — débloque le contrôle des accès.

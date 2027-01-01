@@ -33,11 +33,15 @@ php bin/phpunit                                 # tests
 | Fichier | Rôle |
 | --- | --- |
 | `src/Controller/ReservationController.php` | Page et API JSON |
+| `src/Controller/CarteController.php` | Page « Voir la carte » |
 | `src/Controller/SecurityController.php` | Connexion / déconnexion employé |
 | `src/Service/ReservationService.php` | Règles métier, anti double réservation |
 | `src/Entity/`, `src/Repository/`, `migrations/` | Tables, réservations, fiches clients et comptes employés (Doctrine) |
 | `data/tables.json` | Plan de salle initial |
+| `data/menu.json` | Contenu de la carte (catégories, plats, prix, tags) |
+| `assets/welcome/` | Écran d'accueil animé (avant la 3D) |
 | `assets/reservation/` | Scène 3D (Three.js) et interface |
+| `assets/carte/` | Onglets et filtres de la page Carte |
 
 ## Règles
 
@@ -63,6 +67,29 @@ Le plan de salle est lu depuis la table `restaurant_table` : on peut y modifier 
 (`x`, `z`), le nombre de places (2, 4, 6 ou 8) et la forme (`round`, `square` = 4 places,
 `rect` = 6 ou 8 places). Les créneaux sont à modifier dans `ReservationService::SLOTS`
 et dans `assets/reservation/slots.js`.
+
+## Parcours client : accueil animé et page Carte
+
+`/` affiche d'abord un **écran d'accueil animé** (« Bienvenue dans notre restaurant »,
+orbes dorés, étincelles, textes en apparition décalée) avec deux boutons :
+
+- **Réserver une table** : l'écran s'estompe et la scène 3D se charge à la demande
+  (three.js n'est téléchargé qu'au clic) ;
+- **Voir la carte** : ouvre `/carte`.
+
+`/carte` est organisée selon les bonnes pratiques d'une carte de restaurant :
+
+- **onglets par catégorie** : Entrées, Plats, Desserts, Boissons, Menus & Formules
+  (une catégorie à la fois, navigation clavier aux flèches) ;
+- **filtres rapides** : Végétarien, Sans gluten, Épicé, Nouveau (cumulables,
+  état vide explicite) ;
+- **bouton « Réserver une table » toujours accessible** : fixé dans l'en-tête
+  collant et rappelé en bas de page — le lien `/#reserver` saute l'accueil et
+  ouvre directement la 3D.
+
+Le contenu de la carte se modifie dans `data/menu.json` (nom, description, prix,
+tags, badge « Signature »). Sans JavaScript, toutes les catégories restent
+affichées et les liens de réservation fonctionnent.
 
 ## Espace employé (authentification)
 
