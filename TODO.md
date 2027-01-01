@@ -15,13 +15,11 @@ le cahier des charges.
 - [x] Commande pour créer le premier compte employé (`app:create-user`, mot de passe haché via le hasher Symfony).
 - [x] Tests : accès refusé sans connexion, connexion/déconnexion fonctionnelles (`tests/AuthTest.php`).
 
-### 2. Entité Client + lien Réservation → Client
-- [ ] Créer l'entité `Client` : `id`, `nom`, `contact` (téléphone et/ou e-mail), migration Doctrine.
-- [ ] Ajouter la relation `Reservation.client` (ManyToOne, `client_id` NOT NULL) et migrer les données
-      existantes (nom/téléphone/e-mail actuellement dénormalisés dans `Reservation`).
-- [ ] Modifier `ReservationRequest` et `ReservationService` pour associer un client existant
-      (ou créer le client à la volée depuis le formulaire).
-- [ ] Tests : réservation liée à un client, client inconnu rejeté.
+### 2. Entité Client + lien Réservation → Client ✅
+- [x] Créer l'entité `Client` : `id`, `nom`, `contact` (téléphone + e-mail), migration Doctrine.
+- [x] Ajouter la relation `Reservation.client` (ManyToOne NOT NULL) et migrer les données existantes — migrations 00003 (création table + colonne), 00004 (transfert des contacts dénormalisés), 00005 (client obligatoire + suppression des anciennes colonnes).
+- [x] Modifier `ReservationService` : réutilise la fiche client existante (e-mail insensible à la casse, sinon téléphone) ou crée le client à la volée depuis le formulaire.
+- [x] Tests : réservation liée à un client, fiche réutilisée sans doublon, nouvelle fiche si contact inédit.
 
 ### 3. Statut de la réservation (confirmée / honorée / annulée)
 - [ ] Ajouter le champ `statut` à `Reservation` (enum ou constantes : `CONFIRMED`, `HONORED`, `CANCELLED`),

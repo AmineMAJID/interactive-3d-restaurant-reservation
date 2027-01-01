@@ -3,8 +3,10 @@
 namespace App\Service;
 
 use App\Dto\ReservationRequest;
+use App\Entity\Client;
 use App\Entity\Reservation;
 use App\Entity\RestaurantTable;
+use App\Repository\ClientRepository;
 use Doctrine\DBAL\LockMode;
 use Doctrine\ORM\EntityManagerInterface;
 use Psr\Clock\ClockInterface;
@@ -21,6 +23,7 @@ final class ReservationService
         private readonly EntityManagerInterface $em,
         private readonly ValidatorInterface $validator,
         private readonly ClockInterface $clock,
+        private readonly ClientRepository $clients,
     ) {
     }
 
@@ -63,14 +66,18 @@ final class ReservationService
                 return null;
             }
 
+            // Cahier des charges : « Réservation : client, table, … ». La fiche client
+            // est réutilisée si ce contact a déjà réservé, sinon créée à la volée.
+            $client = $this->clients->findOneMatching($request->email, $request->phone)
+                ?? new Client($request->name, $request->phone, $request->email);
+            $this->em->persist($client);
+
             $reservation = new Reservation(
+                $client,
                 $table,
                 new \DateTimeImmutable($request->date),
                 $this->toMinutes($request->time),
                 $request->guests,
-                $request->name,
-                $request->phone,
-                $request->email,
                 '' === $request->notes ? null : $request->notes,
                 $this->clock->now(),
             );

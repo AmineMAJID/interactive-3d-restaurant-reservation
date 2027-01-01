@@ -8,6 +8,7 @@ use Doctrine\ORM\Mapping as ORM;
 #[ORM\Entity]
 #[ORM\Table(name: 'reservation')]
 #[ORM\Index(name: 'reservation_slot_idx', columns: ['reservation_date', 'table_id'])]
+#[ORM\Index(name: 'reservation_client_idx', columns: ['client_id'])]
 #[ORM\UniqueConstraint(name: 'reservation_reference_uniq', columns: ['reference'])]
 class Reservation
 {
@@ -22,6 +23,9 @@ class Reservation
 
     public function __construct(
         #[ORM\ManyToOne]
+        #[ORM\JoinColumn(name: 'client_id', nullable: false)]
+        private Client $client,
+        #[ORM\ManyToOne]
         #[ORM\JoinColumn(name: 'table_id', nullable: false)]
         private RestaurantTable $table,
         #[ORM\Column(type: Types::DATE_IMMUTABLE)]
@@ -31,12 +35,6 @@ class Reservation
         private int $startMinutes,
         #[ORM\Column]
         private int $guests,
-        #[ORM\Column(length: 80)]
-        private string $name,
-        #[ORM\Column(length: 20)]
-        private string $phone,
-        #[ORM\Column(length: 120)]
-        private string $email,
         #[ORM\Column(type: Types::TEXT, nullable: true)]
         private ?string $notes,
         \DateTimeImmutable $createdAt,
@@ -48,6 +46,11 @@ class Reservation
     public function getReference(): string
     {
         return $this->reference;
+    }
+
+    public function getClient(): Client
+    {
+        return $this->client;
     }
 
     public function getTable(): RestaurantTable
@@ -64,9 +67,9 @@ class Reservation
             sprintf('%02d:%02d', intdiv($this->startMinutes, 60), $this->startMinutes % 60),
             $this->table->getId(),
             $this->guests,
-            $this->name,
-            $this->phone,
-            $this->email,
+            $this->client->getNom(),
+            $this->client->getTelephone() ?? '',
+            $this->client->getEmail() ?? '',
             $this->notes ?? '',
         ];
     }

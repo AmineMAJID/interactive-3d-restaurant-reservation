@@ -35,7 +35,7 @@ php bin/phpunit                                 # tests
 | `src/Controller/ReservationController.php` | Page et API JSON |
 | `src/Controller/SecurityController.php` | Connexion / déconnexion employé |
 | `src/Service/ReservationService.php` | Règles métier, anti double réservation |
-| `src/Entity/`, `src/Repository/`, `migrations/` | Tables, réservations et comptes employés (Doctrine) |
+| `src/Entity/`, `src/Repository/`, `migrations/` | Tables, réservations, fiches clients et comptes employés (Doctrine) |
 | `data/tables.json` | Plan de salle initial |
 | `assets/reservation/` | Scène 3D (Three.js) et interface |
 
@@ -43,6 +43,9 @@ php bin/phpunit                                 # tests
 
 - Services : 12:00–14:00 et 19:00–21:30, toutes les 30 minutes (heure de Paris).
 - Une table est occupée 2 heures. Réservation jusqu’à 60 jours à l’avance.
+- Chaque réservation est rattachée à une fiche client (nom, téléphone, e-mail) :
+  si le contact correspond à une fiche existante, elle est réutilisée ; sinon la
+  fiche est créée à la volée lors de la réservation.
 
 Le plan de salle est lu depuis la table `restaurant_table` : on peut y modifier la position
 (`x`, `z`), le nombre de places (2, 4, 6 ou 8) et la forme (`round`, `square` = 4 places,

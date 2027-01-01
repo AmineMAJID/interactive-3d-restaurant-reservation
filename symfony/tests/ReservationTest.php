@@ -4,7 +4,9 @@ namespace App\Tests;
 
 use Doctrine\ORM\EntityManagerInterface;
 use Doctrine\ORM\Tools\SchemaTool;
+use App\Entity\Reservation;
 use App\Entity\RestaurantTable;
+use App\Repository\ClientRepository;
 use Symfony\Bundle\FrameworkBundle\KernelBrowser;
 use Symfony\Bundle\FrameworkBundle\Test\WebTestCase;
 
@@ -60,6 +62,38 @@ final class ReservationTest extends WebTestCase
         foreach (['name', 'email', 'phone', 'guests', 'date'] as $field) {
             self::assertArrayHasKey($field, $errors);
         }
+    }
+
+    public function testBookingCreatesAndReusesClient(): void
+    {
+        $this->book([]);
+        self::assertResponseStatusCodeSame(201);
+
+        /** @var ClientRepository $clients */
+        $clients = static::getContainer()->get(ClientRepository::class);
+        $all = $clients->findAll();
+        self::assertCount(1, $all);
+        $client = $all[0];
+        self::assertSame('Camille Martin', $client->getNom());
+        self::assertSame('06 12 34 56 78', $client->getTelephone());
+        self::assertSame('camille@example.com', $client->getEmail());
+
+        // La réservation est bien rattachée à la fiche client.
+        $reservations = static::getContainer()->get(EntityManagerInterface::class)
+            ->getRepository(Reservation::class)->findAll();
+        self::assertCount(1, $reservations);
+        self::assertSame($client->getId(), $reservations[0]->getClient()->getId());
+        self::assertSame('Camille Martin', $reservations[0]->toRow()[5]);
+
+        // Même contact (casse différente) : la fiche est réutilisée, pas dupliquée.
+        $this->book(['time' => '12:00', 'name' => 'camille martin', 'email' => 'Camille@Example.com']);
+        self::assertResponseStatusCodeSame(201);
+        self::assertCount(1, $clients->findAll());
+
+        // Contact inédit : une nouvelle fiche est créée.
+        $this->book(['time' => '14:00', 'name' => 'Nouvelle Personne', 'phone' => '07 98 76 54 32', 'email' => 'autre@example.com']);
+        self::assertResponseStatusCodeSame(201);
+        self::assertCount(2, $clients->findAll());
     }
 
     /** @param array<string, mixed> $override */
