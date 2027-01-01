@@ -109,6 +109,10 @@ respecter le cahier des charges.
       (accueil, carte, admin, login, vue 3D), choix persisté en `localStorage`,
       appliqué avant le premier rendu (`assets/theme/theme.css` + `theme.js`).
       Tests : présence du sélecteur (CarteTest, PlanningTest).
+- [x] **Documentation** : `docs/RAPPORT.md` (rapport de projet), `docs/CODE_PHP.md`
+      (explication de chaque fichier PHP : entités, services, contrôleurs, DTO,
+      commandes, migrations), `docs/Presentation-La-Table-dOr.pptx` (13
+      diapositives) et le rapport publié dans Google Docs.
 
 ## Ordre d'implémentation suggéré
 
