@@ -63,7 +63,7 @@ final class CarteTest extends WebTestCase
         self::assertResponseIsSuccessful();
 
         // Onglets par catégorie : « éviter de scroller pendant 2 minutes ».
-        self::assertCount(5, $crawler.filter('[role="tab"]'));
+        self::assertCount(5, $crawler->filter('[role="tab"]'));
         foreach (['Entrées', 'Plats', 'Desserts', 'Boissons', 'Menus & Formules'] as $label) {
             self::assertSelectorTextContains('[role="tablist"]', $label);
         }
@@ -74,7 +74,7 @@ final class CarteTest extends WebTestCase
         }
 
         // Plats : fiches avec données de filtrage et prix au format français.
-        self::assertGreaterThanOrEqual(20, $crawler.filter('.dish')->count());
+        self::assertGreaterThanOrEqual(20, $crawler->filter('.dish')->count());
         self::assertSelectorExists('.dish[data-tags]');
         self::assertSelectorTextContains('body', 'Crème brûlée');
         self::assertSelectorTextContains('body', '32,00');
@@ -87,7 +87,7 @@ final class CarteTest extends WebTestCase
 
         // Exigence : « Réserver une table » toujours accessible — fixé dans
         // l'en-tête collant ET en bas de page, chaque lien menant à la 3D.
-        self::assertGreaterThanOrEqual(2, $crawler.filter('a[href$="#reserver"]')->count());
+        self::assertGreaterThanOrEqual(2, $crawler->filter('a[href$="#reserver"]')->count());
         self::assertSelectorExists('.carte-top .carte-reserve');
         self::assertSelectorExists('.carte-cta .carte-primary');
     }

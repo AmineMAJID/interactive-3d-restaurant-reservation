@@ -9,8 +9,9 @@ use Doctrine\Migrations\AbstractMigration;
 
 /**
  * Carte du restaurant : table menu_item (administrable depuis l'espace
- * employé) et insertion de la carte initiale (data/menu.json), comme le
- * plan de salle est inséré depuis data/tables.json.
+ * employé). La carte initiale (data/menu.json) est insérée par la migration
+ * suivante : les requêtes addSql() s'exécutent avant le diff de schéma, donc
+ * la table doit déjà exister (même schéma que tables.json en 000000/000001).
  */
 final class Version20260101000007 extends AbstractMigration
 {
@@ -31,22 +32,6 @@ final class Version20260101000007 extends AbstractMigration
         $menu->addColumn('signature', 'boolean', ['default' => false]);
         $menu->setPrimaryKey(['id']);
         $menu->addIndex(['category'], 'menu_item_category_idx');
-
-        // Écrite avec l'API Schema : fonctionne avec SQLite, MySQL/MariaDB et PostgreSQL.
-        $json = file_get_contents(__DIR__.'/../data/menu.json');
-        foreach (json_decode($json, true, flags: \JSON_THROW_ON_ERROR)['items'] as $item) {
-            $this->addSql(
-                'INSERT INTO menu_item (name, description, price, category, tags, signature) VALUES (:name, :description, :price, :category, :tags, :signature)',
-                [
-                    'name' => $item['name'],
-                    'description' => $item['description'] ?? '',
-                    'price' => number_format((float) $item['price'], 2, '.', ''),
-                    'category' => $item['category'],
-                    'tags' => json_encode($item['tags'] ?? [], \JSON_THROW_ON_ERROR),
-                    'signature' => !empty($item['signature']),
-                ],
-            );
-        }
     }
 
     public function down(Schema $schema): void
