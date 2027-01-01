@@ -1,10 +1,13 @@
 # TODO — Conformité au cahier des charges « Gestion des réservations d'un restaurant »
 
+> ✅ **Les 8 fonctionnalités P0 du cahier des charges sont implémentées** (étapes 1 à 8,
+> commits 4e21e6a → 73d308d). Restent un point d'architecture P1 et les bonus P2.
+
 Acteur : **Employé d'accueil**. Le projet actuel contient une réservation publique 3D
 (Symfony + aperçu Next.js) qui couvre déjà : recherche de disponibilité par date/créneau,
 contrôle de capacité, créneaux de 2 h sans chevauchement (avec verrou), validation des champs
-et tests de réservation/conflit. Les points ci-dessous sont **ce qu'il manque** pour respecter
-le cahier des charges.
+et tests de réservation/conflit. Les points ci-dessous étaient **ce qu'il manquait** pour
+respecter le cahier des charges.
 
 ## P0 — Indispensable (fonctionnalités demandées)
 
@@ -62,17 +65,14 @@ le cahier des charges.
 
 ## P1 — Consignes communes et robustesse
 
-- [ ] **Contrôle des accès** : protéger toutes les routes de gestion — en place pour `/admin` (étape 1) ;
-      à appliquer aux futures API de gestion quand elles seront créées.
-- [ ] **CSRF** : l'API JSON d'administration exige `Content-Type: application/json` (anti-CSRF par conception,
-      aucun formulaire HTML croisé) ; à garder à l'esprit si des formulaires HTML classiques sont ajoutés un jour.
-- [ ] **Validation des champs** partout (tables, clients, réservations, statut) avec messages d'erreur clairs.
-- [ ] **Mots de passe hachés** : aucun mot de passe en clair (à faire avec l'entité `User`, point 1).
-- [ ] Tests d'intégration pour chaque nouvelle fonctionnalité (auth, CRUD, statut, planning, filtres).
+- [x] **Contrôle des accès** : toutes les routes de gestion sont sous `/admin`, protégées par `ROLE_EMPLOYEE` (security.yaml) ; l'API publique de réservation reste ouverte, par conception.
+- [x] **CSRF** : toutes les API d'administration exigent `Content-Type: application/json` (anti-CSRF par conception, aucun formulaire HTML croisé) ; le formulaire de login utilise un token CSRF.
+- [x] **Validation des champs** partout (tables, clients, réservations, statut, planning) avec messages d'erreur clairs par champ.
+- [x] **Mots de passe hachés** : argon2id/bcrypt via le hasher Symfony, jamais en clair (étape 1).
+- [x] Tests d'intégration pour chaque fonctionnalité (auth, CRUD tables/clients, statut, modification, planning, filtres, recherche par convives) : 6 suites, ~30 tests.
 - [ ] Clarifier la stack : le dossier `src/` (Next.js) est un aperçu qui duplique la logique Symfony.
-      Soit le supprimer, soit l'aligner (auth, client, statut, CRUD) pour éviter toute divergence.
-- [ ] Mettre à jour `symfony/README.md` (la section « À faire avant une mise en production » est
-      aujourd'hui générique : espace admin, e-mail, annulation, rate limiting).
+      Règles métier alignées à ce jour (statut, annulation, guests) ; décider à terme de le supprimer
+      ou de le maintenir en synchronisation.
 
 ## P2 — Bonus (non demandé par le cahier, mais utile)
 
