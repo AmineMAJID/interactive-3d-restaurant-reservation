@@ -1,0 +1,38 @@
+# Sécurité de l'application — acteur du cahier des charges : employé d'accueil.
+#
+# La réservation 3D publique reste ouverte (page d'accueil + API /api/*).
+# Tout l'espace d'administration (/admin) exige une session employé.
+security:
+    # Hachage des mots de passe : « auto » choisit le meilleur algorithme
+    # disponible (argon2id, sinon bcrypt). Aucun mot de passe en clair.
+    password_hashers:
+        Symfony\Component\Security\Core\User\PasswordAuthenticatedUserInterface: 'auto'
+
+    # Employés chargés depuis la table app_user via leur identifiant de connexion.
+    providers:
+        app_user_provider:
+            entity:
+                class: App\Entity\User
+                property: identifiant
+
+    firewalls:
+        dev:
+            pattern: ^/(_(profiler|wdt)|css|images|js)/
+            security: false
+
+        main:
+            lazy: true
+            provider: app_user_provider
+            form_login:
+                login_path: app_login
+                check_path: app_login
+                enable_csrf: true
+                default_target_path: admin_home
+            logout:
+                path: app_logout
+
+    # Seule la première règle qui correspond s'applique.
+    access_control:
+        # Espace employé : page d'accueil et futures API de gestion
+        # (tables, clients, réservations, planning) ajoutées sous /admin.
+        - { path: ^/admin, roles: ROLE_EMPLOYEE }

@@ -1,0 +1,42 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Connexion employé — La Table d’Or{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('security/login.css') }}">
+{% endblock %}
+
+{# Aucun JavaScript : la scène 3D n'est utile que sur la page de réservation. #}
+{% block javascripts %}{% endblock %}
+
+{% block body %}
+<main class="login">
+    <section class="login-card">
+        <p class="login-brand">La Table d’Or</p>
+        <h1>Espace employé</h1>
+        <p class="login-sub">Connectez-vous pour gérer les réservations.</p>
+
+        {% if error %}
+            <p class="login-error" role="alert">{{ errorMessage }}</p>
+        {% endif %}
+
+        <form method="post" action="{{ path('app_login') }}">
+            {% if csrfToken %}
+                <input type="hidden" name="_csrf_token" value="{{ csrfToken }}">
+            {% endif %}
+
+            <label for="username">Identifiant</label>
+            <input type="text" id="username" name="_username" value="{{ last_username }}"
+                   autocomplete="username" required autofocus>
+
+            <label for="password">Mot de passe</label>
+            <input type="password" id="password" name="_password"
+                   autocomplete="current-password" required>
+
+            <button type="submit" class="login-submit">Se connecter</button>
+        </form>
+
+        <p class="login-back"><a href="{{ path('reservation_index') }}">← Retour à la réservation</a></p>
+    </section>
+</main>
+{% endblock %}

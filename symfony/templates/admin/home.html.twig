@@ -1,0 +1,34 @@
+{% extends 'base.html.twig' %}
+
+{% block title %}Espace employé — La Table d’Or{% endblock %}
+
+{% block stylesheets %}
+    <link rel="stylesheet" href="{{ asset('security/admin.css') }}">
+{% endblock %}
+
+{# Aucun JavaScript : la scène 3D n'est utile que sur la page de réservation. #}
+{% block javascripts %}{% endblock %}
+
+{% block body %}
+<main class="admin">
+    <header class="admin-top">
+        <div class="admin-brand"><b>La Table d’Or</b><small>Espace employé</small></div>
+        <div class="admin-session">
+            Connecté : <strong>{{ identifiant }}</strong>
+            <a class="admin-logout" href="{{ path('app_logout') }}">Se déconnecter</a>
+        </div>
+    </header>
+
+    <section class="admin-card">
+        <h1>Bienvenue, {{ identifiant }}</h1>
+        <p>Vous gérez les réservations de La Table d’Or. Les modules arrivent :</p>
+        <ul class="admin-modules">
+            <li><strong>Tables</strong> — création, modification, suppression</li>
+            <li><strong>Clients</strong> — fiches et contacts</li>
+            <li><strong>Réservations</strong> — modification, annulation, statut (confirmée, honorée, annulée)</li>
+            <li><strong>Planning</strong> — journée en cours, filtres par table et par statut</li>
+        </ul>
+        <p class="admin-note">La réservation 3D reste ouverte aux clients sur <a href="{{ path('reservation_index') }}">la page d’accueil</a>.</p>
+    </section>
+</main>
+{% endblock %}

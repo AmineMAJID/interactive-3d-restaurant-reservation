@@ -1,0 +1,19 @@
+/* Espace employé — même thème que la réservation 3D. */
+body { margin: 0; min-height: 100vh; background: radial-gradient(1200px 600px at 50% -10%, #241a12, #0b0909); color: #f8efe0; font-family: system-ui, -apple-system, "Segoe UI", sans-serif; }
+
+.admin { max-width: 860px; margin: 0 auto; padding: 24px 20px 60px; }
+.admin-top { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; margin-bottom: 22px; }
+.admin-brand b { display: block; font: 700 24px Georgia, serif; color: #e3b96a; }
+.admin-brand small { color: #bfb2a0; letter-spacing: .12em; text-transform: uppercase; font-size: 10px; }
+.admin-session { display: flex; align-items: center; gap: 14px; padding: 10px 14px; border-radius: 99px; background: rgba(22, 16, 13, .9); border: 1px solid rgba(227, 185, 106, .25); font-size: 13px; color: #c4b59f; }
+.admin-session strong { color: #f8efe0; }
+.admin-logout { padding: 7px 14px; border-radius: 99px; border: 1px solid rgba(227, 185, 106, .4); color: #f8efe0; text-decoration: none; }
+.admin-logout:hover { background: rgba(227, 185, 106, .12); }
+
+.admin-card { padding: 30px 28px; border-radius: 18px; background: linear-gradient(160deg, rgba(38, 27, 20, .97), rgba(16, 11, 9, .97)); border: 1px solid rgba(227, 185, 106, .35); box-shadow: 0 30px 80px #000a; }
+.admin-card h1 { margin: 0 0 8px; font: 700 30px Georgia, serif; }
+.admin-card > p { margin: 0 0 14px; color: #c4b59f; }
+.admin-modules { list-style: none; margin: 0; padding: 0; display: grid; gap: 10px; }
+.admin-modules li { padding: 12px 14px; border-radius: 12px; background: #221914; border: 1px solid #4a3b2e; border-left: 3px solid #e3b96a; font-size: 14px; color: #d8ccb9; }
+.admin-card .admin-note { margin: 18px 0 0; font-size: 13px; color: #a99d8d; }
+.admin-card .admin-note a { color: #e3b96a; }

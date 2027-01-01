@@ -23,8 +23,9 @@ Avec SQLite, `doctrine:schema:validate` signale un faux écart sur `restaurant_t
 ## Commandes utiles
 
 ```bash
-php bin/console app:reservations   # liste des réservations
-php bin/phpunit                    # tests
+php bin/console app:create-user <identifiant>   # compte employé (mot de passe haché)
+php bin/console app:reservations                # liste des réservations
+php bin/phpunit                                 # tests
 ```
 
 ## Organisation
@@ -32,8 +33,9 @@ php bin/phpunit                    # tests
 | Fichier | Rôle |
 | --- | --- |
 | `src/Controller/ReservationController.php` | Page et API JSON |
+| `src/Controller/SecurityController.php` | Connexion / déconnexion employé |
 | `src/Service/ReservationService.php` | Règles métier, anti double réservation |
-| `src/Entity/`, `migrations/` | Tables et réservations (Doctrine) |
+| `src/Entity/`, `src/Repository/`, `migrations/` | Tables, réservations et comptes employés (Doctrine) |
 | `data/tables.json` | Plan de salle initial |
 | `assets/reservation/` | Scène 3D (Three.js) et interface |
 
@@ -47,6 +49,23 @@ Le plan de salle est lu depuis la table `restaurant_table` : on peut y modifier 
 `rect` = 6 ou 8 places). Les créneaux sont à modifier dans `ReservationService::SLOTS`
 et dans `assets/reservation/slots.js`.
 
+## Espace employé (authentification)
+
+L'acteur du cahier des charges est l'employé d'accueil : il se connecte pour gérer
+l'espace `/admin`, tandis que la réservation 3D reste publique.
+
+- `/login` : formulaire de connexion (CSRF activé, mots de passe hachés argon2id/bcrypt).
+- `/admin` : espace réservé aux employés connectés (`ROLE_EMPLOYEE`) ; les modules de
+  gestion l'y rejoindront (tables, clients, réservations, planning).
+- Déconnexion : bouton dans `/admin` (route `/logout`).
+
+Créer le premier compte employé :
+
+```bash
+php bin/console app:create-user accueil                # mot de passe demandé interactivement
+php bin/console app:create-user accueil --password 'UnMotDePasseLong12'   # non interactif
+```
+
 ## Aperçu Next.js
 
 Le dossier `src/` à la racine du dépôt sert uniquement à la prévisualisation en ligne.
@@ -55,5 +74,5 @@ seul le dossier `symfony/` est nécessaire.
 
 ## À faire avant une mise en production
 
-Espace d’administration, e-mail de confirmation, annulation, limitation du nombre
-de requêtes sur l’API.
+Modules de gestion (tables, clients, réservations, planning), e-mail de confirmation,
+limitation du nombre de requêtes sur l'API.
